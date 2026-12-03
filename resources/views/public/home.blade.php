@@ -260,7 +260,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                     </svg>
                 </a>
-                <a href="https://wa.me/08123456789"
+                @php $siteSettings = \App\Support\SiteSettings::get(); @endphp
+                <a href="{{ \App\Support\SiteSettings::whatsappUrl('Halo Admin, saya ingin bertanya tentang program pelatihan di ' . $siteSettings['institution_name']) }}"
+                   target="_blank" rel="noopener"
                    class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl text-base font-semibold border-2 border-white/50 text-white hover:bg-white/10 transition-all">
                     Tanya via WhatsApp
                 </a>
@@ -279,9 +281,9 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
                 @foreach([
-                    ['icon' => '📍', 'title' => 'Alamat', 'info' => 'Jl. Contoh No. 1, Kota Anda'],
-                    ['icon' => '📱', 'title' => 'WhatsApp', 'info' => '0812-3456-7890'],
-                    ['icon' => '📧', 'title' => 'Email', 'info' => 'info@nihongo-lc.id'],
+                    ['icon' => '📍', 'title' => 'Alamat', 'info' => $siteSettings['address']],
+                    ['icon' => '📱', 'title' => 'WhatsApp', 'info' => $siteSettings['whatsapp']],
+                    ['icon' => '📧', 'title' => 'Email', 'info' => $siteSettings['email']],
                 ] as $contact)
                 <div class="text-center p-6 rounded-2xl bg-gray-50 border border-gray-100 hover:border-red-100 hover:shadow-lg transition">
                     <div class="text-4xl mb-3">{{ $contact['icon'] }}</div>

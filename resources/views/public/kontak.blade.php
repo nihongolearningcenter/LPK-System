@@ -1,5 +1,6 @@
 <x-layouts.public>
     <x-slot name="title">Hubungi Kami</x-slot>
+    @php $siteSettings = \App\Support\SiteSettings::get(); @endphp
 
     <div class="pt-28 pb-16 bg-gray-50">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,7 +20,7 @@
                             <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-green-50">📍</div>
                             <div>
                                 <div class="font-bold text-gray-900 mb-1">Alamat</div>
-                                <div class="text-gray-500 text-sm">Jl. Contoh No. 123<br>Kota Anda, Provinsi 00000</div>
+                                <div class="text-gray-500 text-sm">{{ $siteSettings['address'] }}</div>
                             </div>
                         </div>
                     </div>
@@ -28,7 +29,7 @@
                             <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-blue-50">📞</div>
                             <div>
                                 <div class="font-bold text-gray-900 mb-1">Telepon / WhatsApp</div>
-                                <a href="https://wa.me/08123456789" class="text-green-600 font-semibold hover:underline">0812-3456-789</a>
+                                <a href="{{ \App\Support\SiteSettings::whatsappUrl() }}" target="_blank" rel="noopener" class="text-green-600 font-semibold hover:underline">{{ $siteSettings['whatsapp'] }}</a>
                             </div>
                         </div>
                     </div>
@@ -37,7 +38,7 @@
                             <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-red-50">📧</div>
                             <div>
                                 <div class="font-bold text-gray-900 mb-1">Email</div>
-                                <a href="mailto:info@nihongo-lc.id" class="text-red-600 font-semibold hover:underline">info@nihongo-lc.id</a>
+                                <a href="mailto:{{ $siteSettings['email'] }}" class="text-red-600 font-semibold hover:underline">{{ $siteSettings['email'] }}</a>
                             </div>
                         </div>
                     </div>
@@ -63,32 +64,40 @@
                         </div>
                         @endif
 
-                        <form class="space-y-5" action="#" method="POST">
+                        @if($errors->any())
+                        <div class="mb-5 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700 text-sm">
+                            <ul class="list-disc list-inside space-y-1">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        @endif
+
+                        <form class="space-y-5" action="{{ route('kontak.send') }}" method="POST">
                             @csrf
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                 <div>
                                     <label class="form-label" for="contact_name">Nama Lengkap</label>
-                                    <input type="text" id="contact_name" name="name" class="form-input" placeholder="Nama Anda">
+                                    <input type="text" id="contact_name" name="name" value="{{ old('name') }}" required class="form-input" placeholder="Nama Anda">
                                 </div>
                                 <div>
                                     <label class="form-label" for="contact_email">Email</label>
-                                    <input type="email" id="contact_email" name="email" class="form-input" placeholder="email@contoh.com">
+                                    <input type="email" id="contact_email" name="email" value="{{ old('email') }}" required class="form-input" placeholder="email@contoh.com">
                                 </div>
                             </div>
                             <div>
                                 <label class="form-label" for="contact_subject">Subjek</label>
                                 <select id="contact_subject" name="subject" class="form-input">
-                                    <option>Informasi Program</option>
-                                    <option>Jadwal Kelas</option>
-                                    <option>Biaya & Pembayaran</option>
-                                    <option>Kerjasama</option>
-                                    <option>Lainnya</option>
+                                    @foreach(['Informasi Program', 'Jadwal Kelas', 'Biaya & Pembayaran', 'Kerjasama', 'Lainnya'] as $sub)
+                                        <option value="{{ $sub }}" {{ old('subject') === $sub ? 'selected' : '' }}>{{ $sub }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                             <div>
                                 <label class="form-label" for="contact_message">Pesan</label>
-                                <textarea id="contact_message" name="message" rows="5" class="form-input"
-                                          placeholder="Tulis pesan Anda di sini..."></textarea>
+                                <textarea id="contact_message" name="message" rows="5" required class="form-input"
+                                          placeholder="Tulis pesan Anda di sini...">{{ old('message') }}</textarea>
                             </div>
                             <button type="submit" class="btn-primary w-full justify-center py-3">
                                 Kirim Pesan

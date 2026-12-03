@@ -121,7 +121,7 @@
             <h2 class="text-2xl font-bold text-gray-900 mb-3">Belum yakin program mana yang tepat?</h2>
             <p class="text-gray-500 mb-6">Hubungi konsultan kami — gratis konsultasi untuk menentukan program yang paling sesuai kebutuhan Anda.</p>
             <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="https://wa.me/08123456789" class="btn-primary">💬 Chat via WhatsApp</a>
+                <a href="{{ \App\Support\SiteSettings::whatsappUrl() }}" target="_blank" rel="noopener" class="btn-primary">💬 Chat via WhatsApp</a>
                 <a href="{{ route('kontak') }}" class="btn-secondary">Hubungi Kami</a>
             </div>
         </div>

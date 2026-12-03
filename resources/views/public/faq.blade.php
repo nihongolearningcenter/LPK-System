@@ -55,7 +55,7 @@
                 <h2 class="text-xl font-bold text-gray-900 mb-2">Masih Ada Pertanyaan?</h2>
                 <p class="text-gray-500 mb-5">Tim kami siap membantu Anda. Hubungi kami kapan saja.</p>
                 <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                    <a href="https://wa.me/08123456789" class="btn-primary" style="background: linear-gradient(135deg, #25d366, #128c7e);">
+                    <a href="{{ \App\Support\SiteSettings::whatsappUrl() }}" target="_blank" rel="noopener" class="btn-primary" style="background: linear-gradient(135deg, #25d366, #128c7e);">
                         💬 Chat WhatsApp
                     </a>
                     <a href="{{ route('kontak') }}" class="btn-secondary">Hubungi Kami</a>

@@ -251,11 +251,12 @@
             </div>
 
             {{-- Info Kontak --}}
+            @php $siteSettings = \App\Support\SiteSettings::get(); @endphp
             <p class="text-center text-sm text-gray-400 mt-6">
                 Ada pertanyaan? Hubungi kami via
-                <a href="https://wa.me/08123456789" class="text-green-600 font-semibold hover:underline">WhatsApp</a>
+                <a href="{{ \App\Support\SiteSettings::whatsappUrl('Halo Admin, saya ingin bertanya tentang pendaftaran.') }}" target="_blank" rel="noopener" class="text-green-600 font-semibold hover:underline">WhatsApp</a>
                 atau email
-                <a href="mailto:info@nihongo-lc.id" class="text-red-600 font-semibold hover:underline">info@nihongo-lc.id</a>
+                <a href="mailto:{{ $siteSettings['email'] }}" class="text-red-600 font-semibold hover:underline">{{ $siteSettings['email'] }}</a>
             </p>
         </div>
     </div>

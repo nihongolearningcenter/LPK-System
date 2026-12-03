@@ -13,6 +13,7 @@ Route::get('/artikel', [\App\Http\Controllers\Public\ArtikelController::class, '
 Route::get('/artikel/{slug}', [\App\Http\Controllers\Public\ArtikelController::class, 'show'])->name('artikel.show');
 Route::get('/faq', [\App\Http\Controllers\Public\HomeController::class, 'faq'])->name('faq');
 Route::get('/kontak', [\App\Http\Controllers\Public\HomeController::class, 'kontak'])->name('kontak');
+Route::post('/kontak', [\App\Http\Controllers\Public\HomeController::class, 'sendContact'])->name('kontak.send');
 
 // Pendaftaran Online
 Route::get('/daftar', [\App\Http\Controllers\Public\EnrollmentController::class, 'create'])->name('enrollment.create');

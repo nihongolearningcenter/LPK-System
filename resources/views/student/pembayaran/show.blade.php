@@ -61,14 +61,15 @@
             </div>
 
             {{-- Bank Account Instructions --}}
+            @php $siteSettings = \App\Support\SiteSettings::get(); @endphp
             <div class="my-6 p-5 rounded-2xl bg-gray-50 border border-gray-100">
                 <h3 class="font-bold text-gray-800 text-sm mb-2 flex items-center gap-2">
-                    <span>🏦</span> Rekening Pembayaran Resmi LPK Nihongo LC
+                    <span>🏦</span> Rekening Pembayaran Resmi {{ $siteSettings['institution_name'] }}
                 </h3>
                 <div class="text-xs text-gray-600 space-y-1">
-                    <div>Bank: <strong>Bank Central Asia (BCA)</strong></div>
-                    <div>No. Rekening: <strong class="font-mono text-sm text-gray-900">123-456-7890</strong></div>
-                    <div>Atas Nama: <strong>LPK NIHONGO LEARNING CENTER</strong></div>
+                    <div>Bank: <strong>{{ $siteSettings['bank_name'] }}</strong></div>
+                    <div>No. Rekening: <strong class="font-mono text-sm text-gray-900">{{ $siteSettings['bank_account'] }}</strong></div>
+                    <div>Atas Nama: <strong>{{ $siteSettings['bank_holder'] }}</strong></div>
                 </div>
             </div>
 

@@ -59,7 +59,8 @@
         <div class="max-w-3xl mx-auto px-4 text-center">
             <h2 class="text-2xl font-bold text-gray-900 mb-3">Ingin Bergabung Sebagai Pengajar?</h2>
             <p class="text-gray-500 mb-6">Kami selalu mencari pengajar Bahasa Jepang yang passionate. Kirimkan CV Anda kepada kami.</p>
-            <a href="mailto:rekrutmen@nihongo-lc.id" class="btn-primary">📧 Kirim Lamaran</a>
+            @php $siteSettings = \App\Support\SiteSettings::get(); @endphp
+            <a href="mailto:{{ $siteSettings['email'] }}?subject={{ urlencode('Lamaran Pengajar - ' . $siteSettings['institution_name']) }}" class="btn-primary">📧 Kirim Lamaran</a>
         </div>
     </section>
 </x-layouts.public>

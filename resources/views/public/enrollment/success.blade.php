@@ -99,15 +99,16 @@
                 </div>
 
                 {{-- Rekening Pembayaran Resmi --}}
+                @php $siteSettings = \App\Support\SiteSettings::get(); @endphp
                 @if(isset($payment) && $payment)
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left mb-6">
                     <div class="text-xs font-bold text-gray-800 mb-2 flex items-center gap-1.5">
-                        <span>🏦</span> Rekening Pembayaran Resmi LPK Nihongo LC
+                        <span>🏦</span> Rekening Pembayaran Resmi {{ $siteSettings['institution_name'] }}
                     </div>
                     <div class="text-xs text-gray-600 space-y-1">
-                        <div>Bank: <strong>Bank Central Asia (BCA)</strong></div>
-                        <div>No. Rekening: <strong class="font-mono text-sm text-gray-900">123-456-7890</strong></div>
-                        <div>Atas Nama: <strong>LPK NIHONGO LEARNING CENTER</strong></div>
+                        <div>Bank: <strong>{{ $siteSettings['bank_name'] }}</strong></div>
+                        <div>No. Rekening: <strong class="font-mono text-sm text-gray-900">{{ $siteSettings['bank_account'] }}</strong></div>
+                        <div>Atas Nama: <strong>{{ $siteSettings['bank_holder'] }}</strong></div>
                     </div>
                 </div>
                 @endif
@@ -264,8 +265,8 @@
                     $waText .= '. Mohon verifikasi pendaftaran saya. Terima kasih!';
                 @endphp
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <a href="https://wa.me/08123456789?text={{ urlencode($waText) }}"
-                       target="_blank"
+                    <a href="{{ \App\Support\SiteSettings::whatsappUrl($waText) }}"
+                       target="_blank" rel="noopener"
                        class="flex-1 py-3 px-4 rounded-xl text-xs font-bold text-white shadow-md transition hover:opacity-95 flex items-center justify-center gap-2"
                        style="background: linear-gradient(135deg, #25d366, #128c7e);">
                         <span>💬</span> Konfirmasi Pendaftaran ke Admin via WhatsApp

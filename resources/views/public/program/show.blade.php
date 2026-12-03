@@ -169,7 +169,7 @@
                            class="btn-primary w-full justify-center text-base py-3 mb-3">
                             Daftar Sekarang
                         </a>
-                        <a href="https://wa.me/08123456789?text=Halo, saya ingin tanya tentang program {{ urlencode($program->name) }}"
+                        <a href="{{ \App\Support\SiteSettings::whatsappUrl('Halo, saya ingin tanya tentang program ' . $program->name) }}" target="_blank" rel="noopener"
                            class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-semibold text-green-700 border-2 border-green-200 hover:bg-green-50 transition">
                             💬 Tanya via WhatsApp
                         </a>

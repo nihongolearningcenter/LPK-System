@@ -303,8 +303,8 @@
                     </div>
                     @if($pendaftaran->status === 'accepted')
                     <div class="pt-3 border-t border-gray-100 mt-3">
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $pendaftaran->phone) }}?text=Halo%20{{ urlencode($pendaftaran->full_name) }}%2C%20pendaftaran%20Anda%20di%20LPK%20Nihongo%20Learning%20Center%20telah%20DIVERIFIKASI%20dan%20DISETUJUI.%20Akun%20siswa%20Anda%20kini%20telah%20aktif%20dengan%20Email%3A%20{{ urlencode($pendaftaran->email) }}."
-                           target="_blank"
+                        <a href="https://wa.me/{{ \App\Support\SiteSettings::formatWhatsappNumber($pendaftaran->phone) }}?text={{ urlencode('Halo ' . $pendaftaran->full_name . ', pendaftaran Anda di ' . (\App\Support\SiteSettings::get()['institution_name'] ?? 'LPK Nihongo Learning Center') . ' telah DIVERIFIKASI dan DISETUJUI. Akun siswa Anda kini telah aktif dengan Email: ' . $pendaftaran->email . '.') }}"
+                           target="_blank" rel="noopener"
                            class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition hover:opacity-90"
                            style="background: linear-gradient(135deg, #25d366, #128c7e);">
                             <span>💬</span> Kirim Info Akun ke WhatsApp Siswa
