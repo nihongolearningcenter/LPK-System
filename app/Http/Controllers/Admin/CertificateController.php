@@ -34,7 +34,7 @@ class CertificateController extends Controller
         }
 
         $certificates = $query->paginate(15)->withQueryString();
-        $programs = Program::orderBy('title')->get();
+        $programs = Program::orderBy('name')->get();
 
         $stats = [
             'total'      => Certificate::count(),
@@ -49,7 +49,7 @@ class CertificateController extends Controller
     {
         $students = User::where('role', 'student')->orderBy('name')->get();
         $classes  = ClassRoom::with('program')->orderBy('name')->get();
-        $programs = Program::orderBy('title')->get();
+        $programs = Program::orderBy('name')->get();
 
         // Generate suggested certificate number
         $nextId = (Certificate::max('id') ?? 0) + 1;
