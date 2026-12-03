@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Gzip-compress HTML responses when the client supports it.
@@ -15,6 +17,14 @@ class CompressResponse
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
+
+        if (
+            $response instanceof BinaryFileResponse ||
+            $response instanceof StreamedResponse ||
+            filter_var(ini_get('zlib.output_compression'), FILTER_VALIDATE_BOOLEAN)
+        ) {
+            return $response;
+        }
 
         // Only compress plain HTML responses — skip binary/streamed/JSON
         $acceptEncoding = $request->header('Accept-Encoding', '');

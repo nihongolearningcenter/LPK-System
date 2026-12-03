@@ -215,9 +215,17 @@ Route::middleware('auth')->group(function () {
 
 // ─── Storage Fallback (XAMPP / Windows symlink safety) ───────────────────────
 Route::get('storage/{path}', function (string $path) {
-    $filePath = storage_path('app/public/' . $path);
-    if (!file_exists($filePath)) {
+    $baseDir = realpath(storage_path('app/public'));
+    $filePath = realpath(storage_path('app/public/' . $path));
+
+    if (
+        $baseDir === false ||
+        $filePath === false ||
+        !str_starts_with($filePath, $baseDir . DIRECTORY_SEPARATOR) ||
+        !is_file($filePath)
+    ) {
         abort(404);
     }
+
     return response()->file($filePath);
 })->where('path', '.*')->name('storage.fallback');

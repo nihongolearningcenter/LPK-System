@@ -41,16 +41,16 @@ class SetCacheHeaders
             return $response;
         }
 
-        // Truly static public pages: 5-minute shared cache + ETag
+        // Public pages without sensitive state: revalidate via ETag (prevents stale @auth navbar or proxy leaks)
         $etag = '"' . md5((string) $response->getContent()) . '"';
         $response->headers->set('ETag', $etag);
-        $response->headers->set('Cache-Control', 'public, max-age=300, must-revalidate');
+        $response->headers->set('Cache-Control', 'private, max-age=0, must-revalidate');
 
         // 304 Not Modified if ETag matches
         if ($request->header('If-None-Match') === $etag) {
             return response('', 304)->withHeaders([
                 'ETag'          => $etag,
-                'Cache-Control' => 'public, max-age=300, must-revalidate',
+                'Cache-Control' => 'private, max-age=0, must-revalidate',
             ]);
         }
 

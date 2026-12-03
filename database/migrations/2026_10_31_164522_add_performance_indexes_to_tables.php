@@ -95,28 +95,10 @@ return new class extends Migration
     }
 
     /**
-     * Check if an index already exists (avoids duplicate index errors on re-run).
+     * Check if an index already exists (avoids duplicate index errors on re-run across MySQL/PostgreSQL/SQLite).
      */
     private function indexExists(string $table, string $indexName): bool
     {
-        $connection = Schema::getConnection();
-        $dbName     = $connection->getDatabaseName();
-        $driver     = $connection->getDriverName();
-
-        if ($driver === 'sqlite') {
-            // SQLite: pragma index_list
-            $indexes = $connection->select("PRAGMA index_list(\"{$table}\")");
-            return collect($indexes)->pluck('name')->contains($indexName);
-        }
-
-        // MySQL / MariaDB
-        $result = $connection->select(
-            "SELECT COUNT(*) as cnt
-             FROM information_schema.statistics
-             WHERE table_schema = ? AND table_name = ? AND index_name = ?",
-            [$dbName, $table, $indexName]
-        );
-
-        return ($result[0]->cnt ?? 0) > 0;
+        return Schema::hasIndex($table, $indexName);
     }
 };

@@ -11,6 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust reverse proxies (Railway, Cloudflare, Nginx) so HTTPS & client IP are detected accurately
+        $middleware->trustProxies(at: '*');
+
         // Middleware alias untuk role-based access
         $middleware->alias([
             'role'           => \App\Http\Middleware\EnsureRole::class,

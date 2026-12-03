@@ -713,4 +713,50 @@ class LpkSystemTest extends TestCase
         $acceptResponse->assertRedirect();
         $this->assertTrue($user->fresh()->is_active); // Account is now active after verification!
     }
+
+    public function test_initial_admin_migration_creates_admin_from_env(): void
+    {
+        $migration = require database_path('migrations/2026_12_03_000000_create_initial_admin_user.php');
+
+        // Without env variables, migration should return without failing or inserting
+        putenv('ADMIN_EMAIL');
+        putenv('ADMIN_PASSWORD');
+        unset($_ENV['ADMIN_EMAIL'], $_ENV['ADMIN_PASSWORD'], $_SERVER['ADMIN_EMAIL'], $_SERVER['ADMIN_PASSWORD']);
+        $countBefore = User::count();
+        $migration->up();
+        $this->assertEquals($countBefore, User::count());
+
+        // With env variables set, migration creates an active admin user
+        putenv('ADMIN_EMAIL=deploy-admin@nihongo-lc.id');
+        putenv('ADMIN_PASSWORD=SuperSecret123!');
+        putenv('ADMIN_NAME=Deploy Admin');
+        $_ENV['ADMIN_EMAIL'] = 'deploy-admin@nihongo-lc.id';
+        $_ENV['ADMIN_PASSWORD'] = 'SuperSecret123!';
+        $_ENV['ADMIN_NAME'] = 'Deploy Admin';
+
+        try {
+            $migration->up();
+
+            $created = User::where('email', 'deploy-admin@nihongo-lc.id')->first();
+            $this->assertNotNull($created);
+            $this->assertEquals('Deploy Admin', $created->name);
+            $this->assertEquals('admin', $created->role);
+            $this->assertTrue((bool) $created->is_active);
+            $this->assertTrue(\Illuminate\Support\Facades\Hash::check('SuperSecret123!', $created->password));
+
+            // Idempotent: calling up() again does not duplicate or throw
+            $migration->up();
+            $this->assertEquals(1, User::where('email', 'deploy-admin@nihongo-lc.id')->count());
+        } finally {
+            putenv('ADMIN_EMAIL');
+            putenv('ADMIN_PASSWORD');
+            putenv('ADMIN_NAME');
+            unset($_ENV['ADMIN_EMAIL'], $_ENV['ADMIN_PASSWORD'], $_ENV['ADMIN_NAME']);
+        }
+    }
+
+    public function test_storage_fallback_blocks_directory_traversal(): void
+    {
+        $this->get('/storage/../../.env')->assertStatus(404);
+    }
 }
