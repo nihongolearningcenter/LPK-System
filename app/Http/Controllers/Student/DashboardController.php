@@ -23,7 +23,7 @@ class DashboardController extends Controller
             ->get();
 
         // Pengumuman terbaru — select only needed columns
-        $announcements = Announcement::select(['id', 'title', 'body', 'target', 'published_at'])
+        $announcements = Announcement::select(['id', 'title', 'content', 'target', 'published_at'])
             ->where('is_published', true)
             ->whereIn('target', ['all', 'students'])
             ->latest('published_at')
