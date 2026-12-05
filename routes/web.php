@@ -73,7 +73,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     // Tugas
     Route::resource('tugas', \App\Http\Controllers\Admin\AssignmentController::class);
-    Route::post('tugas/{tugas}/nilai/{submission}', [\App\Http\Controllers\Admin\AssignmentController::class, 'gradeSubmission'])->name('tugas.gradeSubmission');
+    Route::post('tugas/{tuga}/nilai/{submission}', [\App\Http\Controllers\Admin\AssignmentController::class, 'gradeSubmission'])->name('tugas.gradeSubmission');
 
     // Absensi
     Route::get('absensi', [\App\Http\Controllers\Admin\AttendanceController::class, 'index'])->name('absensi.index');
@@ -120,8 +120,8 @@ Route::prefix('pengajar')->name('instructor.')->middleware(['auth', 'instructor'
 
     // Tugas
     Route::resource('tugas', \App\Http\Controllers\Instructor\AssignmentController::class);
-    Route::get('tugas/{tugas}/pengumpulan', [\App\Http\Controllers\Instructor\AssignmentController::class, 'submissions'])->name('tugas.submissions');
-    Route::post('tugas/{tugas}/nilai/{submission}', [\App\Http\Controllers\Instructor\AssignmentController::class, 'grade'])->name('tugas.grade');
+    Route::get('tugas/{tuga}/pengumpulan', [\App\Http\Controllers\Instructor\AssignmentController::class, 'submissions'])->name('tugas.submissions');
+    Route::post('tugas/{tuga}/nilai/{submission}', [\App\Http\Controllers\Instructor\AssignmentController::class, 'grade'])->name('tugas.grade');
 
     // Latihan Soal
     Route::get('soal/template/{format}', [\App\Http\Controllers\Instructor\QuestionController::class, 'downloadTemplate'])->name('soal.template');

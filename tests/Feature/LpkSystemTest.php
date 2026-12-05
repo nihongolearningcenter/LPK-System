@@ -831,4 +831,47 @@ class LpkSystemTest extends TestCase
         $this->actingAs($this->instructor)->get(route('instructor.materi.download', $lesson2))->assertStatus(200);
         $this->actingAs($this->admin)->get(route('admin.materi.download', $lesson2))->assertStatus(200);
     }
+
+    public function test_instructor_and_admin_can_view_assignment_submissions_and_grade(): void
+    {
+        $assignment = Assignment::create([
+            'class_id' => $this->classRoom->id,
+            'subject_id' => $this->subject->id,
+            'created_by' => $this->instructor->id,
+            'title' => 'Tugas Hiragana Bab 1',
+            'max_score' => 100,
+            'is_published' => true,
+        ]);
+
+        $submission = \App\Models\Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $this->student->id,
+            'answer_text' => 'Sudah selesai dikerjakan.',
+            'submitted_at' => now(),
+            'status' => 'submitted',
+        ]);
+
+        $this->actingAs($this->instructor)
+            ->get(route('instructor.tugas.submissions', $assignment))
+            ->assertStatus(200)
+            ->assertSee('Tugas Hiragana Bab 1');
+
+        $this->actingAs($this->instructor)
+            ->post(route('instructor.tugas.grade', [$assignment, $submission]), [
+                'score' => 92,
+                'feedback' => 'Bagus sekali',
+            ])
+            ->assertRedirect();
+
+        $this->assertEquals(92, (float) $submission->fresh()->score);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.tugas.gradeSubmission', [$assignment, $submission]), [
+                'score' => 95,
+                'feedback' => 'Revisi nilai admin',
+            ])
+            ->assertRedirect();
+
+        $this->assertEquals(95, (float) $submission->fresh()->score);
+    }
 }
