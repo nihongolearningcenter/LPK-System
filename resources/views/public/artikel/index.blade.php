@@ -1,5 +1,6 @@
 <x-layouts.public>
 <x-slot name="title">Artikel & Tips Belajar Bahasa Jepang</x-slot>
+<x-slot name="description">Kumpulan panduan belajar Hiragana, Katakana, Kanji, tata bahasa Jepang, strategi lulus JLPT N5, dan budaya kerja di Jepang dari Nihongo Learning Center.</x-slot>
 
     {{-- Hero --}}
     <section class="pt-28 pb-20 text-white relative overflow-hidden"

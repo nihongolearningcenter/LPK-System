@@ -1,5 +1,6 @@
 <x-layouts.public>
     <x-slot name="title">Pendaftaran Berhasil & Tagihan Pembayaran</x-slot>
+    <x-slot name="robots">noindex, nofollow</x-slot>
 
     <div class="pt-28 pb-16 min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-emerald-50">
         <div class="max-w-2xl mx-auto px-4 text-center">

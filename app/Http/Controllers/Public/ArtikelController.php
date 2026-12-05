@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 
 class ArtikelController extends Controller
 {
-    protected array $articles = [
+    protected static array $articles = [
         'panduan-belajar-hiragana' => [
             'slug'     => 'panduan-belajar-hiragana',
             'title'    => 'Panduan Lengkap Belajar Hiragana dalam 1 Minggu',
@@ -164,22 +164,25 @@ Di Jepang, pepatah '5分前行動' (5-fun mae koudou) berarti tiba 5 menit sebel
         ],
     ];
 
+    public static function getArticles(): array
+    {
+        return static::$articles;
+    }
+
     public function index()
     {
-        $articles = $this->articles;
+        $articles = static::$articles;
         return view('public.artikel.index', compact('articles'));
     }
 
     public function show(string $slug)
     {
-        if (!isset($this->articles[$slug])) {
-            // Fallback to first article if slug doesn't match
-            $article = reset($this->articles);
-        } else {
-            $article = $this->articles[$slug];
+        if (!isset(static::$articles[$slug])) {
+            abort(404);
         }
 
-        $otherArticles = array_filter($this->articles, fn($k) => $k !== $article['slug'], ARRAY_FILTER_USE_KEY);
+        $article = static::$articles[$slug];
+        $otherArticles = array_filter(static::$articles, fn($k) => $k !== $article['slug'], ARRAY_FILTER_USE_KEY);
 
         return view('public.artikel.show', compact('article', 'otherArticles'));
     }

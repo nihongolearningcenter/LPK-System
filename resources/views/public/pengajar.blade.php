@@ -1,5 +1,6 @@
 <x-layouts.public>
     <x-slot name="title">Tim Pengajar</x-slot>
+    <x-slot name="description">Kenali jajaran instruktur dan pengajar bahasa Jepang berpengalaman di Nihongo Learning Center bersertifikat JLPT dan praktisi pendidikan.</x-slot>
 
     <section class="pt-28 pb-16 text-white relative overflow-hidden"
              style="background: linear-gradient(135deg, #0f0c29 0%, #302b63 60%, #24243e 100%);">

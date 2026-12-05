@@ -1,5 +1,6 @@
 <x-layouts.public>
     <x-slot name="title">Tentang Kami</x-slot>
+    <x-slot name="description">Kenali profil, visi, misi, serta izin resmi LPK Nihongo Learning Center sebagai lembaga pelatihan bahasa Jepang dan persiapan karier ke Jepang.</x-slot>
 
     {{-- Hero --}}
     <section class="pt-28 pb-20 text-white relative overflow-hidden"

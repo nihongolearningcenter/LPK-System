@@ -1,5 +1,45 @@
+@php
+    $articleSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Article',
+                'headline' => $article['title'],
+                'description' => $article['excerpt'],
+                'inLanguage' => 'id-ID',
+                'author' => [
+                    '@type' => 'Person',
+                    'name' => $article['author'],
+                ],
+                'publisher' => [
+                    '@type' => 'EducationalOrganization',
+                    'name' => 'Nihongo Learning Center',
+                    'logo' => [
+                        '@type' => 'ImageObject',
+                        'url' => asset('images/logo.png'),
+                    ],
+                ],
+                'mainEntityOfPage' => route('artikel.show', $article['slug']),
+                'image' => asset('images/logo.png'),
+            ],
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Artikel', 'item' => route('artikel.index')],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $article['title'], 'item' => route('artikel.show', $article['slug'])],
+                ],
+            ],
+        ],
+    ];
+@endphp
 <x-layouts.public>
 <x-slot name="title">{{ $article['title'] }}</x-slot>
+<x-slot name="description">{{ $article['excerpt'] }}</x-slot>
+<x-slot name="ogType">article</x-slot>
+<x-slot name="schema">
+    <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+</x-slot>
 
     {{-- Breadcrumbs & Header --}}
     <section class="pt-28 pb-12 bg-gray-50 border-b border-gray-100">

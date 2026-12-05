@@ -1,5 +1,6 @@
 <x-layouts.public>
-    <x-slot name="title">Belajar Bahasa Jepang Bersama Kami</x-slot>
+    <x-slot name="title">Kursus Bahasa Jepang, JLPT N5-N4 & Persiapan Kerja ke Jepang</x-slot>
+    <x-slot name="description">Belajar bahasa Jepang dari nol hingga mahir di Nihongo Learning Center. Program kelas dasar, JLPT N5 & N4, Kaiwa, serta persiapan kerja dan Tokutei Ginou ke Jepang.</x-slot>
 
     {{-- ═══════════════════════════════════════════════════════════
          HERO SECTION

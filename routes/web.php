@@ -14,6 +14,28 @@ Route::get('/artikel/{slug}', [\App\Http\Controllers\Public\ArtikelController::c
 Route::get('/faq', [\App\Http\Controllers\Public\HomeController::class, 'faq'])->name('faq');
 Route::get('/kontak', [\App\Http\Controllers\Public\HomeController::class, 'kontak'])->name('kontak');
 Route::post('/kontak', [\App\Http\Controllers\Public\HomeController::class, 'sendContact'])->name('kontak.send');
+Route::get('/sitemap.xml', [\App\Http\Controllers\Public\SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', function () {
+    $lines = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /admin/',
+        'Disallow: /pengajar/',
+        'Disallow: /siswa/',
+        'Disallow: /profile',
+        'Disallow: /login',
+        'Disallow: /register',
+        'Disallow: /forgot-password',
+        'Disallow: /reset-password',
+        'Disallow: /daftar/sukses/',
+        '',
+        'Sitemap: ' . url('/sitemap.xml'),
+    ];
+
+    return response(implode("\n", $lines) . "\n", 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->name('robots');
 
 // Pendaftaran Online
 Route::get('/daftar', [\App\Http\Controllers\Public\EnrollmentController::class, 'create'])->name('enrollment.create');

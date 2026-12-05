@@ -1,5 +1,6 @@
 <x-layouts.public>
     <x-slot name="title">Hubungi Kami</x-slot>
+    <x-slot name="description">Hubungi tim Nihongo Learning Center melalui WhatsApp, email, atau formulir kontak untuk konsultasi program kursus bahasa Jepang dan jadwal kelas terbaru.</x-slot>
     @php $siteSettings = \App\Support\SiteSettings::get(); @endphp
 
     <div class="pt-28 pb-16 bg-gray-50">

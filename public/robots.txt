@@ -1,2 +1,13 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /pengajar/
+Disallow: /siswa/
+Disallow: /profile
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /daftar/sukses/
+
+Sitemap: https://nihongolearningcenter.site/sitemap.xml

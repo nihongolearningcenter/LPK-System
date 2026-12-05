@@ -1,6 +1,46 @@
+@php
+    $programDesc = $program->short_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $program->description), 155);
+    $courseSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Course',
+                'name' => $program->name,
+                'description' => $programDesc,
+                'provider' => [
+                    '@type' => 'EducationalOrganization',
+                    'name' => 'Nihongo Learning Center',
+                    'sameAs' => url('/'),
+                ],
+                'inLanguage' => 'id',
+                'offers' => $program->price > 0 ? [
+                    '@type' => 'Offer',
+                    'category' => 'Paid',
+                    'priceCurrency' => 'IDR',
+                    'price' => (float) $program->price,
+                    'url' => route('program.show', $program->slug),
+                ] : null,
+            ],
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Program', 'item' => route('program.index')],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $program->name, 'item' => route('program.show', $program->slug)],
+                ],
+            ],
+        ],
+    ];
+    if ($courseSchema['@graph'][0]['offers'] === null) {
+        unset($courseSchema['@graph'][0]['offers']);
+    }
+@endphp
 <x-layouts.public>
     <x-slot name="title">{{ $program->name }}</x-slot>
-    <x-slot name="description">{{ $program->short_description }}</x-slot>
+    <x-slot name="description">{{ $programDesc }}</x-slot>
+    <x-slot name="schema">
+        <script type="application/ld+json">{!! json_encode($courseSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    </x-slot>
 
     {{-- Hero --}}
     <section class="pt-28 pb-16 text-white relative overflow-hidden"

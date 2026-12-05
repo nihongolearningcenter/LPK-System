@@ -1,5 +1,6 @@
 <x-layouts.public>
     <x-slot name="title">Formulir Pendaftaran Online</x-slot>
+    <x-slot name="description">Daftar kursus bahasa Jepang di Nihongo Learning Center secara online. Pilih program JLPT N5, N4, Kaiwa, atau persiapan kerja ke Jepang dengan jadwal fleksibel.</x-slot>
 
     <div class="pt-28 pb-16 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

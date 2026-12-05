@@ -1,5 +1,42 @@
+@php
+$faqs = [
+    ['q' => 'Apakah saya perlu memiliki dasar Bahasa Jepang untuk mendaftar?',
+     'a' => 'Tidak perlu! Kami memiliki program Bahasa Jepang Dasar yang dirancang khusus untuk pemula yang belum pernah belajar sama sekali. Pengajar kami akan membimbing dari awal.'],
+    ['q' => 'Berapa biaya pendaftaran?',
+     'a' => 'Biaya bervariasi tergantung program yang dipilih. Anda dapat melihat detail harga di halaman Program kami. Tersedia juga opsi cicilan yang dapat dibicarakan dengan admin.'],
+    ['q' => 'Apakah kelas tersedia secara online?',
+     'a' => 'Ya, kami menyediakan kelas offline, online via Zoom/Google Meet, dan hybrid. Anda dapat memilih metode yang paling nyaman sesuai jadwal Anda.'],
+    ['q' => 'Berapa lama durasi setiap program?',
+     'a' => 'Durasi bervariasi: program Dasar 8 minggu, JLPT N5 16 minggu, JLPT N4 20 minggu. Detail durasi dapat dilihat di halaman masing-masing program.'],
+    ['q' => 'Apakah ada sertifikat setelah menyelesaikan program?',
+     'a' => 'Ya, setiap siswa yang menyelesaikan program akan mendapatkan Sertifikat Kelulusan dari Nihongo Learning Center. Untuk JLPT, kami juga membantu pendaftaran ujian resmi JLPT.'],
+    ['q' => 'Bagaimana cara mendaftar?',
+     'a' => 'Pendaftaran sangat mudah! Klik tombol "Daftar Sekarang" dan isi formulir online. Tim kami akan menghubungi Anda dalam 1-3 hari kerja untuk informasi lebih lanjut.'],
+    ['q' => 'Apakah ada program beasiswa atau diskon?',
+     'a' => 'Kami sesekali mengadakan program early bird dan referral discount. Ikuti media sosial kami atau hubungi admin untuk informasi promo terkini.'],
+    ['q' => 'Bagaimana program persiapan kerja ke Jepang?',
+     'a' => 'Program Kerja ke Jepang mencakup pelatihan bahasa level N4, budaya kerja Jepang, wawancara, dan pendampingan pengurusan dokumen. Kami bekerja sama dengan agen penempatan terpercaya.'],
+];
+
+$faqSchema = [
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => array_map(fn ($item) => [
+        '@type' => 'Question',
+        'name' => $item['q'],
+        'acceptedAnswer' => [
+            '@type' => 'Answer',
+            'text' => $item['a'],
+        ],
+    ], $faqs),
+];
+@endphp
 <x-layouts.public>
     <x-slot name="title">FAQ — Pertanyaan Umum</x-slot>
+    <x-slot name="description">Jawaban atas pertanyaan umum seputar pendaftaran, biaya kursus, jadwal kelas online/offline, sertifikat, dan persiapan kerja ke Jepang di Nihongo Learning Center.</x-slot>
+    <x-slot name="schema">
+        <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    </x-slot>
 
     <div class="pt-28 pb-16 min-h-screen bg-gray-50">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,26 +48,6 @@
             </div>
 
             <div class="space-y-3" x-data="{ open: null }">
-                @php
-                $faqs = [
-                    ['q' => 'Apakah saya perlu memiliki dasar Bahasa Jepang untuk mendaftar?',
-                     'a' => 'Tidak perlu! Kami memiliki program Bahasa Jepang Dasar yang dirancang khusus untuk pemula yang belum pernah belajar sama sekali. Pengajar kami akan membimbing dari awal.'],
-                    ['q' => 'Berapa biaya pendaftaran?',
-                     'a' => 'Biaya bervariasi tergantung program yang dipilih. Anda dapat melihat detail harga di halaman Program kami. Tersedia juga opsi cicilan yang dapat dibicarakan dengan admin.'],
-                    ['q' => 'Apakah kelas tersedia secara online?',
-                     'a' => 'Ya, kami menyediakan kelas offline, online via Zoom/Google Meet, dan hybrid. Anda dapat memilih metode yang paling nyaman sesuai jadwal Anda.'],
-                    ['q' => 'Berapa lama durasi setiap program?',
-                     'a' => 'Durasi bervariasi: program Dasar 8 minggu, JLPT N5 16 minggu, JLPT N4 20 minggu. Detail durasi dapat dilihat di halaman masing-masing program.'],
-                    ['q' => 'Apakah ada sertifikat setelah menyelesaikan program?',
-                     'a' => 'Ya, setiap siswa yang menyelesaikan program akan mendapatkan Sertifikat Kelulusan dari Nihongo Learning Center. Untuk JLPT, kami juga membantu pendaftaran ujian resmi JLPT.'],
-                    ['q' => 'Bagaimana cara mendaftar?',
-                     'a' => 'Pendaftaran sangat mudah! Klik tombol "Daftar Sekarang" dan isi formulir online. Tim kami akan menghubungi Anda dalam 1-3 hari kerja untuk informasi lebih lanjut.'],
-                    ['q' => 'Apakah ada program beasiswa atau diskon?',
-                     'a' => 'Kami sesekali mengadakan program early bird dan referral discount. Ikuti media sosial kami atau hubungi admin untuk informasi promo terkini.'],
-                    ['q' => 'Bagaimana program persiapan kerja ke Jepang?',
-                     'a' => 'Program Kerja ke Jepang mencakup pelatihan bahasa level N4, budaya kerja Jepang, wawancara, dan pendampingan pengurusan dokumen. Kami bekerja sama dengan agen penempatan terpercaya.'],
-                ];
-                @endphp
 
                 @foreach($faqs as $i => $faq)
                 <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">

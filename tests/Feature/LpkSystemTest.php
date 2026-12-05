@@ -874,4 +874,26 @@ class LpkSystemTest extends TestCase
 
         $this->assertEquals(95, (float) $submission->fresh()->score);
     }
+
+    public function test_public_seo_sitemap_robots_and_structured_data(): void
+    {
+        $sitemap = $this->get(route('sitemap'));
+        $sitemap->assertStatus(200);
+        $sitemap->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+        $sitemap->assertSee('<urlset', false);
+        $sitemap->assertSee(route('program.show', $this->program->slug), false);
+        $sitemap->assertSee(route('artikel.show', 'panduan-belajar-hiragana'), false);
+
+        $home = $this->get(route('home'));
+        $home->assertStatus(200);
+        $home->assertSee('<link rel="canonical"', false);
+        $home->assertSee('property="og:title"', false);
+        $home->assertSee('EducationalOrganization', false);
+
+        $faq = $this->get(route('faq'));
+        $faq->assertStatus(200);
+        $faq->assertSee('FAQPage', false);
+
+        $this->get('/artikel/slug-tidak-ada')->assertStatus(404);
+    }
 }
