@@ -49,7 +49,7 @@
                         <select name="class_id" class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-400">
                             <option value="">Semua Kelas (Umum)</option>
                             @foreach($classes as $c)
-                            <option value="{{ $c->id }}" {{ old('class_id', $lesson->class_id) == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                            <option value="{{ $c->id }}" {{ old('class_id', $lesson->class_id) == $c->id ? 'selected' : '' }}>{{ $c->name }}{{ $c->program ? ' — ' . $c->program->name : '' }}{{ $c->code ? ' (' . $c->code . ')' : '' }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -78,7 +78,10 @@
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">Ganti File Lampiran / Dokumen PDF</label>
                     @if($lesson->file_attachment)
-                    <div class="text-xs text-gray-500 mb-1">File saat ini: <span class="font-mono">{{ basename($lesson->file_attachment) }}</span></div>
+                    <div class="text-xs text-gray-500 mb-1 flex items-center gap-2">
+                        <span>File saat ini: <span class="font-mono">{{ basename($lesson->file_attachment) }}</span></span>
+                        <a href="{{ route('admin.materi.download', ['materi' => $lesson, 'download' => 1]) }}" class="text-blue-600 hover:underline">Unduh</a>
+                    </div>
                     @endif
                     <input type="file" name="file_attachment"
                            class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">

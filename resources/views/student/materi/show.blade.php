@@ -33,28 +33,49 @@
             <p class="text-sm text-gray-500 leading-relaxed">{{ $lesson->description }}</p>
             @endif
 
-            {{-- Video embed if available --}}
+            {{-- Video embed / link if available --}}
             @if($lesson->video_url)
-            <div class="mt-6 aspect-video rounded-2xl overflow-hidden bg-black shadow-md">
-                <iframe src="{{ str_replace('watch?v=', 'embed/', $lesson->video_url) }}"
-                        class="w-full h-full" frameborder="0" allowfullscreen></iframe>
+            <div class="mt-6 space-y-2.5">
+                @if($lesson->embed_video_url)
+                <div class="aspect-video rounded-2xl overflow-hidden bg-black shadow-md">
+                    <iframe src="{{ $lesson->embed_video_url }}"
+                            class="w-full h-full"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen></iframe>
+                </div>
+                @endif
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+                    <span>Jika video tidak muncul di pemutar di atas, buka langsung melalui tautan video:</span>
+                    <a href="{{ $lesson->video_url }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition">
+                        ▶ Buka Video di Tab Baru ↗
+                    </a>
+                </div>
             </div>
             @endif
 
             {{-- File attachment if available --}}
             @if($lesson->file_attachment)
-            <div class="mt-6 p-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <span class="text-2xl">📄</span>
-                    <div>
+            <div class="mt-6 p-4 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-2xl flex-shrink-0">📄</span>
+                    <div class="min-w-0">
                         <div class="text-sm font-semibold text-gray-800">Lampiran Materi Pembelajaran</div>
-                        <div class="text-xs text-gray-400">Format dokumen pendukung pelajaran</div>
+                        <div class="text-xs text-gray-400 truncate">{{ basename($lesson->file_attachment) }}</div>
                     </div>
                 </div>
-                <a href="{{ asset('storage/' . $lesson->file_attachment) }}" target="_blank"
-                   class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 transition">
-                    Unduh Dokumen
-                </a>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <a href="{{ route('student.materi.download', $lesson) }}" target="_blank" rel="noopener"
+                       class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 transition">
+                        👁️ Buka Dokumen
+                    </a>
+                    <a href="{{ route('student.materi.download', ['lesson' => $lesson, 'download' => 1]) }}"
+                       class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 transition">
+                        ⬇ Unduh
+                    </a>
+                </div>
             </div>
             @endif
 

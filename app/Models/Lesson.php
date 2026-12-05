@@ -61,4 +61,27 @@ class Lesson extends Model
     {
         return $query->where('is_published', true);
     }
+
+    /**
+     * Convert YouTube (watch, youtu.be, shorts, live, embed) or Vimeo URLs into an iframe-safe embed URL.
+     */
+    public function getEmbedVideoUrlAttribute(): ?string
+    {
+        $url = trim((string) $this->video_url);
+        if ($url === '') {
+            return null;
+        }
+
+        // YouTube formats: watch?v=ID, youtu.be/ID, shorts/ID, live/ID, embed/ID
+        if (preg_match('~(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~i', $url, $matches)) {
+            return 'https://www.youtube.com/embed/' . $matches[1] . '?rel=0';
+        }
+
+        // Vimeo formats: vimeo.com/123456 or player.vimeo.com/video/123456
+        if (preg_match('~(?:player\.)?vimeo\.com/(?:video/)?([0-9]+)~i', $url, $matches)) {
+            return 'https://player.vimeo.com/video/' . $matches[1];
+        }
+
+        return null;
+    }
 }

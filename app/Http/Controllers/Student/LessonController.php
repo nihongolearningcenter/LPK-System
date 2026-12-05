@@ -21,6 +21,7 @@ class LessonController extends Controller
                   ->orWhereNull('class_id');
             })
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get();
 
         return view('student.materi.index', compact('lessons'));
@@ -28,7 +29,29 @@ class LessonController extends Controller
 
     public function show(Lesson $lesson)
     {
+        $this->authorizeStudentLesson($lesson);
         $lesson->load(['subject', 'author']);
         return view('student.materi.show', compact('lesson'));
+    }
+
+    public function downloadAttachment(Request $request, Lesson $lesson)
+    {
+        $this->authorizeStudentLesson($lesson);
+        return $this->servePublicStorageFile(
+            $lesson->file_attachment,
+            $lesson->title,
+            $request->boolean('download')
+        );
+    }
+
+    private function authorizeStudentLesson(Lesson $lesson): void
+    {
+        $user = Auth::user();
+        $hasClassAccess = $lesson->class_id === null
+            || $user->classes()->where('classes.id', $lesson->class_id)->exists();
+
+        if (!$lesson->is_published || !$hasClassAccess) {
+            abort(403, 'Anda tidak memiliki akses ke materi ini.');
+        }
     }
 }

@@ -56,7 +56,7 @@
                             <option value="">-- Semua Kelas --</option>
                             @foreach($classes as $c)
                                 <option value="{{ $c->id }}" {{ old('class_id') == $c->id ? 'selected' : '' }}>
-                                    {{ $c->name }}
+                                    {{ $c->name }}{{ $c->program ? ' — ' . $c->program->name : '' }}{{ $c->code ? ' (' . $c->code . ')' : '' }}
                                 </option>
                             @endforeach
                         </select>

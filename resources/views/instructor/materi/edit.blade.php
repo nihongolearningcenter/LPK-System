@@ -55,7 +55,7 @@
                             <option value="">-- Semua Kelas --</option>
                             @foreach($classes as $c)
                                 <option value="{{ $c->id }}" {{ old('class_id', $lesson->class_id) == $c->id ? 'selected' : '' }}>
-                                    {{ $c->name }}
+                                    {{ $c->name }}{{ $c->program ? ' — ' . $c->program->name : '' }}{{ $c->code ? ' (' . $c->code . ')' : '' }}
                                 </option>
                             @endforeach
                         </select>
@@ -121,7 +121,7 @@
                     @if($lesson->file_attachment)
                         <div class="mb-2 p-2.5 bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-between text-xs">
                             <span class="text-gray-700">📎 File tersimpan: {{ basename($lesson->file_attachment) }}</span>
-                            <a href="{{ Storage::url($lesson->file_attachment) }}" target="_blank" class="text-blue-600 hover:underline">Unduh</a>
+                            <a href="{{ route('instructor.materi.download', ['materi' => $lesson, 'download' => 1]) }}" class="text-blue-600 hover:underline">Unduh</a>
                         </div>
                     @endif
                     <input type="file" name="file_attachment"

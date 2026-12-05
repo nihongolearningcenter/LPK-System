@@ -26,16 +26,23 @@
     {{-- Content --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-6">
         @if($lesson->video_url)
-            <div class="aspect-video rounded-xl overflow-hidden bg-black shadow-md">
-                @php
-                    $embedUrl = $lesson->video_url;
-                    if (str_contains($embedUrl, 'youtube.com/watch?v=')) {
-                        $embedUrl = str_replace('watch?v=', 'embed/', $embedUrl);
-                    } elseif (str_contains($embedUrl, 'youtu.be/')) {
-                        $embedUrl = str_replace('youtu.be/', 'www.youtube.com/embed/', $embedUrl);
-                    }
-                @endphp
-                <iframe src="{{ $embedUrl }}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>
+            <div class="space-y-2.5">
+                @if($lesson->embed_video_url)
+                <div class="aspect-video rounded-xl overflow-hidden bg-black shadow-md">
+                    <iframe src="{{ $lesson->embed_video_url }}"
+                            class="w-full h-full"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen></iframe>
+                </div>
+                @endif
+                <div class="flex items-center justify-end">
+                    <a href="{{ $lesson->video_url }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition">
+                        ▶ Buka Video di Tab Baru ↗
+                    </a>
+                </div>
             </div>
         @endif
 
@@ -56,10 +63,16 @@
                 <div class="flex items-center gap-2 text-red-900 font-semibold">
                     <span>📎</span> Berkas Lampiran: {{ basename($lesson->file_attachment) }}
                 </div>
-                <a href="{{ Storage::url($lesson->file_attachment) }}" target="_blank"
-                   class="px-4 py-1.5 bg-white border border-red-200 text-red-700 rounded-lg font-bold hover:bg-red-50">
-                    Unduh Berkas
-                </a>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('instructor.materi.download', $lesson) }}" target="_blank" rel="noopener"
+                       class="px-3 py-1.5 bg-white border border-red-200 text-red-700 rounded-lg font-bold hover:bg-red-50">
+                        Buka
+                    </a>
+                    <a href="{{ route('instructor.materi.download', ['materi' => $lesson, 'download' => 1]) }}"
+                       class="px-3 py-1.5 bg-red-600 text-white rounded-lg font-bold hover:bg-red-700">
+                        Unduh Berkas
+                    </a>
+                </div>
             </div>
         @endif
     </div>

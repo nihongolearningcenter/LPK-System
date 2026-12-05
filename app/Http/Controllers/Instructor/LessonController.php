@@ -18,7 +18,7 @@ class LessonController extends Controller
         $user = Auth::user();
         $classIds = ClassRoom::where('instructor_id', $user->id)->pluck('id');
 
-        $query = Lesson::with(['subject', 'classRoom'])
+        $query = Lesson::with(['subject', 'classRoom.program'])
             ->where(function ($q) use ($user, $classIds) {
                 $q->where('created_by', $user->id)
                   ->orWhereIn('class_id', $classIds);
@@ -43,7 +43,7 @@ class LessonController extends Controller
     {
         $user = Auth::user();
         $subjects = Subject::where('is_active', true)->get();
-        $classes  = ClassRoom::where('instructor_id', $user->id)->get();
+        $classes  = ClassRoom::with('program')->where('instructor_id', $user->id)->get();
 
         return view('instructor.materi.create', compact('subjects', 'classes'));
     }
@@ -94,11 +94,20 @@ class LessonController extends Controller
         return view('instructor.materi.show', ['lesson' => $materi]);
     }
 
+    public function downloadAttachment(Request $request, Lesson $materi)
+    {
+        return $this->servePublicStorageFile(
+            $materi->file_attachment,
+            $materi->title,
+            $request->boolean('download')
+        );
+    }
+
     public function edit(Lesson $materi)
     {
         $user = Auth::user();
         $subjects = Subject::where('is_active', true)->get();
-        $classes  = ClassRoom::where('instructor_id', $user->id)->get();
+        $classes  = ClassRoom::with('program')->where('instructor_id', $user->id)->get();
 
         return view('instructor.materi.edit', [
             'lesson'   => $materi,

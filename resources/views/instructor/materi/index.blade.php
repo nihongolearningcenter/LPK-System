@@ -68,7 +68,14 @@
                             {{ $lesson->subject?->name ?? '-' }}
                         </td>
                         <td class="px-6 py-4 text-xs text-gray-500">
-                            {{ $lesson->classRoom?->name ?? 'Semua Kelas' }}
+                            @if($lesson->classRoom)
+                                <span class="font-medium text-gray-700">{{ $lesson->classRoom->name }}</span>
+                                @if($lesson->classRoom->code)
+                                    <span class="text-[11px] text-gray-400">({{ $lesson->classRoom->code }})</span>
+                                @endif
+                            @else
+                                Semua Kelas
+                            @endif
                         </td>
                         <td class="px-4 py-4 text-center">
                             <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-semibold bg-gray-100 text-gray-700">

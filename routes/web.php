@@ -58,6 +58,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     // Materi & Bank Soal
     Route::resource('mata-pelajaran', \App\Http\Controllers\Admin\SubjectController::class);
+    Route::get('materi/{materi}/lampiran', [\App\Http\Controllers\Admin\LessonController::class, 'downloadAttachment'])->name('materi.download');
     Route::resource('materi', \App\Http\Controllers\Admin\LessonController::class);
     Route::resource('kosakata', \App\Http\Controllers\Admin\VocabularyController::class);
     Route::get('bank-soal/template/{format}', [\App\Http\Controllers\Admin\QuestionController::class, 'downloadTemplate'])->name('bank-soal.template');
@@ -114,6 +115,7 @@ Route::prefix('pengajar')->name('instructor.')->middleware(['auth', 'instructor'
     Route::post('/absensi/{kelas}', [\App\Http\Controllers\Instructor\AttendanceController::class, 'store'])->name('absensi.store');
 
     // Materi
+    Route::get('/materi/{materi}/lampiran', [\App\Http\Controllers\Instructor\LessonController::class, 'downloadAttachment'])->name('materi.download');
     Route::resource('materi', \App\Http\Controllers\Instructor\LessonController::class);
 
     // Tugas
@@ -166,6 +168,7 @@ Route::prefix('siswa')->name('student.')->middleware(['auth', 'student'])->group
         // Materi Pembelajaran
         Route::get('/materi', [\App\Http\Controllers\Student\LessonController::class, 'index'])->name('materi.index');
         Route::get('/materi/{lesson}', [\App\Http\Controllers\Student\LessonController::class, 'show'])->name('materi.show');
+        Route::get('/materi/{lesson}/lampiran', [\App\Http\Controllers\Student\LessonController::class, 'downloadAttachment'])->name('materi.download');
 
         // Modul Bahasa Jepang
         Route::get('/hiragana-katakana', [\App\Http\Controllers\Student\JapaneseController::class, 'hiraganaKatakana'])->name('hiragana-katakana');
@@ -228,5 +231,6 @@ Route::get('storage/{path}', function (string $path) {
         abort(404);
     }
 
-    return response()->file($filePath);
+    $relativePath = str_replace('\\', '/', substr($filePath, strlen($baseDir) + 1));
+    return \Illuminate\Support\Facades\Storage::disk('public')->response($relativePath);
 })->where('path', '.*')->name('storage.fallback');

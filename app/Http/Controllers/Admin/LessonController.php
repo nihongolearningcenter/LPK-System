@@ -36,7 +36,7 @@ class LessonController extends Controller
     public function create()
     {
         $subjects = Subject::where('is_active', true)->get();
-        $classes = ClassRoom::where('status', 'active')->get();
+        $classes = ClassRoom::with('program')->where('status', 'active')->get();
 
         return view('admin.materi.create', compact('subjects', 'classes'));
     }
@@ -73,13 +73,22 @@ class LessonController extends Controller
     public function edit(Lesson $materi)
     {
         $subjects = Subject::where('is_active', true)->get();
-        $classes = ClassRoom::where('status', 'active')->get();
+        $classes = ClassRoom::with('program')->where('status', 'active')->get();
 
         return view('admin.materi.edit', [
             'lesson'   => $materi,
             'subjects' => $subjects,
             'classes'  => $classes,
         ]);
+    }
+
+    public function downloadAttachment(Request $request, Lesson $materi)
+    {
+        return $this->servePublicStorageFile(
+            $materi->file_attachment,
+            $materi->title,
+            $request->boolean('download')
+        );
     }
 
     public function update(Request $request, Lesson $materi)

@@ -759,4 +759,76 @@ class LpkSystemTest extends TestCase
     {
         $this->get('/storage/../../.env')->assertStatus(404);
     }
+
+    public function test_student_sees_multiple_lessons_embed_urls_and_attachment_download(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $storedPath = \Illuminate\Http\UploadedFile::fake()
+            ->create('modul-bab-2.pdf', 32, 'application/pdf')
+            ->store('lessons', 'public');
+
+        $lesson1 = \App\Models\Lesson::create([
+            'subject_id' => $this->subject->id,
+            'class_id' => $this->classRoom->id,
+            'created_by' => $this->instructor->id,
+            'title' => 'bab 1',
+            'video_url' => 'https://youtu.be/dQw4w9WgXcQ?si=share123',
+            'type' => 'video',
+            'is_published' => true,
+        ]);
+
+        $lesson2 = \App\Models\Lesson::create([
+            'subject_id' => $this->subject->id,
+            'class_id' => $this->classRoom->id,
+            'created_by' => $this->instructor->id,
+            'title' => 'bab 2',
+            'video_url' => 'https://www.youtube.com/watch?v=9bZkp7q19f0&t=15',
+            'file_attachment' => $storedPath,
+            'type' => 'mixed',
+            'is_published' => true,
+        ]);
+
+        $otherClass = ClassRoom::create([
+            'program_id' => $this->program->id,
+            'instructor_id' => $this->instructor->id,
+            'name' => 'Batch 1',
+            'code' => 'BATCH-OTHER',
+            'status' => 'active',
+        ]);
+
+        $blockedLesson = \App\Models\Lesson::create([
+            'subject_id' => $this->subject->id,
+            'class_id' => $otherClass->id,
+            'created_by' => $this->instructor->id,
+            'title' => 'bab khusus kelas lain',
+            'file_attachment' => $storedPath,
+            'type' => 'text',
+            'is_published' => true,
+        ]);
+
+        $this->assertSame('https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0', $lesson1->embed_video_url);
+        $this->assertSame('https://www.youtube.com/embed/9bZkp7q19f0?rel=0', $lesson2->embed_video_url);
+
+        $indexResponse = $this->actingAs($this->student)->get(route('student.materi.index'));
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertSee('bab 1');
+        $indexResponse->assertSee('bab 2');
+        $indexResponse->assertDontSee('bab khusus kelas lain');
+
+        $showResponse = $this->actingAs($this->student)->get(route('student.materi.show', $lesson2));
+        $showResponse->assertStatus(200);
+        $showResponse->assertSee('https://www.youtube.com/embed/9bZkp7q19f0?rel=0', false);
+        $showResponse->assertSee('referrerpolicy="strict-origin-when-cross-origin"', false);
+        $showResponse->assertSee(route('student.materi.download', $lesson2), false);
+
+        $inlineAttachment = $this->actingAs($this->student)->get(route('student.materi.download', $lesson2));
+        $inlineAttachment->assertStatus(200);
+
+        $downloadAttachment = $this->actingAs($this->student)->get(route('student.materi.download', ['lesson' => $lesson2, 'download' => 1]));
+        $downloadAttachment->assertStatus(200);
+
+        $this->actingAs($this->student)->get(route('student.materi.download', $blockedLesson))->assertStatus(403);
+        $this->actingAs($this->instructor)->get(route('instructor.materi.download', $lesson2))->assertStatus(200);
+        $this->actingAs($this->admin)->get(route('admin.materi.download', $lesson2))->assertStatus(200);
+    }
 }
