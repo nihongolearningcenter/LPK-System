@@ -70,17 +70,27 @@ class EnrollmentController extends Controller
         // 1. Dapatkan atau buat data akun siswa (status non-aktif hingga diverifikasi admin)
         $user = auth()->user();
 
-        if (!$user) {
+        if ($user) {
+            $userUpdates = ['phone' => $validated['phone']];
+            if (empty($user->name)) {
+                $userUpdates['name'] = $validated['full_name'];
+            }
+            if ($user->requires_enrollment) {
+                $userUpdates['requires_enrollment'] = false;
+            }
+            $user->update($userUpdates);
+        } else {
             $user = User::where('email', $validated['email'])->first();
 
             if (!$user) {
                 $user = User::create([
-                    'name'      => $validated['full_name'],
-                    'email'     => $validated['email'],
-                    'phone'     => $validated['phone'],
-                    'password'  => Hash::make(Str::random(16)), // Password acak awal, diset saat diverifikasi admin
-                    'role'      => 'student',
-                    'is_active' => false, // Non-aktif: wajib diverifikasi admin terlebih dahulu
+                    'name'                => $validated['full_name'],
+                    'email'               => $validated['email'],
+                    'phone'               => $validated['phone'],
+                    'password'            => Hash::make(Str::random(16)), // Password acak awal, diset saat diverifikasi admin
+                    'role'                => 'student',
+                    'is_active'           => false, // Non-aktif: wajib diverifikasi admin terlebih dahulu
+                    'requires_enrollment' => false,
                 ]);
             }
         }

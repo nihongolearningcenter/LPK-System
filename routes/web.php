@@ -48,7 +48,13 @@ require __DIR__.'/auth.php';
 
 // Route Dashboard universal (redirect sesuai role pengguna)
 Route::get('/dashboard', function () {
-    return match(auth()->user()?->role) {
+    $user = auth()->user();
+    if ($user && $user->needsEnrollmentOnboarding()) {
+        return redirect()->route('enrollment.create')
+            ->with('warning', 'Anda wajib melengkapi formulir pendaftaran program terlebih dahulu.');
+    }
+
+    return match($user?->role) {
         'admin'      => redirect()->route('admin.dashboard'),
         'instructor' => redirect()->route('instructor.dashboard'),
         'student'    => redirect()->route('student.dashboard'),
@@ -179,7 +185,7 @@ Route::prefix('pengajar')->name('instructor.')->middleware(['auth', 'instructor'
 });
 
 // ─── Dashboard Siswa ──────────────────────────────────────────────────────────
-Route::prefix('siswa')->name('student.')->middleware(['auth', 'student'])->group(function () {
+Route::prefix('siswa')->name('student.')->middleware(['auth', 'student', 'enrollment.completed'])->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\Student\DashboardController::class, 'index'])->name('dashboard');
 
     // Profil
@@ -240,7 +246,7 @@ Route::prefix('siswa')->name('student.')->middleware(['auth', 'student'])->group
 });
 
 // ─── Profil Akun (semua role) ────────────────────────────────────────────────
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'enrollment.completed'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

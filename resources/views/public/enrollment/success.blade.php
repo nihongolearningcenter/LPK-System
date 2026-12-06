@@ -266,6 +266,15 @@
                     $waText .= '. Mohon verifikasi pendaftaran saya. Terima kasih!';
                 @endphp
                 <div class="flex flex-col sm:flex-row gap-3">
+                    @auth
+                        @if(auth()->user()->isStudent())
+                        <a href="{{ route('student.dashboard') }}"
+                           class="flex-1 py-3 px-4 rounded-xl text-xs font-bold text-white shadow-md transition hover:opacity-95 flex items-center justify-center gap-2"
+                           style="background: linear-gradient(135deg, #e63946, #c1121f);">
+                            Masuk ke Portal Siswa →
+                        </a>
+                        @endif
+                    @endauth
                     <a href="{{ \App\Support\SiteSettings::whatsappUrl($waText) }}"
                        target="_blank" rel="noopener"
                        class="flex-1 py-3 px-4 rounded-xl text-xs font-bold text-white shadow-md transition hover:opacity-95 flex items-center justify-center gap-2"

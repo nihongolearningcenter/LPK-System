@@ -14,6 +14,31 @@
                 <p class="mt-2 text-gray-500">Isi formulir di bawah ini untuk mendaftar ke program pelatihan Bahasa Jepang kami.</p>
             </div>
 
+            @if(session('success'))
+            <div class="mb-6 bg-green-50 border border-green-200 text-green-800 rounded-2xl px-5 py-4 text-sm font-medium">
+                {{ session('success') }}
+            </div>
+            @endif
+            @if(session('warning'))
+            <div class="mb-6 bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl px-5 py-4 text-sm font-medium">
+                {{ session('warning') }}
+            </div>
+            @endif
+            @auth
+                @if(auth()->user()->needsEnrollmentOnboarding())
+                <div class="mb-6 bg-blue-50 border border-blue-200 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-sm text-blue-900">
+                        <div class="font-bold">Wajib Lengkapi Pendaftaran Program</div>
+                        <div class="text-xs text-blue-700 mt-0.5">Akun Anda ({{ auth()->user()->email }}) sudah masuk. Lengkapi data & pilih program di bawah ini untuk masuk ke Portal Siswa.</div>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}" class="flex-shrink-0">
+                        @csrf
+                        <button type="submit" class="text-xs font-semibold text-blue-700 hover:underline">Keluar / Ganti Akun</button>
+                    </form>
+                </div>
+                @endif
+            @endauth
+
             {{-- Form Card --}}
             <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
 
@@ -53,21 +78,21 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div class="sm:col-span-2">
                                 <label class="form-label" for="full_name">Nama Lengkap <span class="text-red-500">*</span></label>
-                                <input type="text" id="full_name" name="full_name" value="{{ old('full_name') }}"
+                                <input type="text" id="full_name" name="full_name" value="{{ old('full_name', auth()->user()?->name) }}"
                                        class="form-input @error('full_name') border-red-400 @enderror"
                                        placeholder="Nama sesuai KTP">
                                 @error('full_name')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label class="form-label" for="email">Email <span class="text-red-500">*</span></label>
-                                <input type="email" id="email" name="email" value="{{ old('email') }}"
+                                <input type="email" id="email" name="email" value="{{ old('email', auth()->user()?->email) }}"
                                        class="form-input @error('email') border-red-400 @enderror"
                                        placeholder="email@contoh.com">
                                 @error('email')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label class="form-label" for="phone">No. WhatsApp <span class="text-red-500">*</span></label>
-                                <input type="tel" id="phone" name="phone" value="{{ old('phone') }}"
+                                <input type="tel" id="phone" name="phone" value="{{ old('phone', auth()->user()?->phone) }}"
                                        class="form-input @error('phone') border-red-400 @enderror"
                                        placeholder="0812-xxxx-xxxx">
                                 @error('phone')<p class="form-error">{{ $message }}</p>@enderror

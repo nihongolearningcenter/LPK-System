@@ -13,11 +13,14 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'google_id',
         'password',
         'role',
         'phone',
         'avatar',
         'is_active',
+        'requires_enrollment',
+        'email_verified_at',
     ];
 
     protected $hidden = [
@@ -28,9 +31,10 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_active' => 'boolean',
+            'email_verified_at'   => 'datetime',
+            'password'            => 'hashed',
+            'is_active'           => 'boolean',
+            'requires_enrollment' => 'boolean',
         ];
     }
 
@@ -80,10 +84,23 @@ class User extends Authenticatable
         return $this->hasEnrolledProgram() && $this->hasPaidProgram();
     }
 
+    public function needsEnrollmentOnboarding(): bool
+    {
+        return $this->isStudent()
+            && (bool) $this->requires_enrollment
+            && !$this->enrollments()->exists()
+            && !$this->classes()->exists();
+    }
+
     public function getAvatarUrlAttribute(): string
     {
-        if ($this->avatar && file_exists(public_path($this->avatar))) {
-            return asset($this->avatar);
+        if ($this->avatar) {
+            if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
+                return $this->avatar;
+            }
+            if (file_exists(public_path($this->avatar))) {
+                return asset($this->avatar);
+            }
         }
         return asset('images/profile.png');
     }

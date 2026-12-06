@@ -16,11 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Middleware alias untuk role-based access
         $middleware->alias([
-            'role'           => \App\Http\Middleware\EnsureRole::class,
-            'admin'          => \App\Http\Middleware\EnsureAdmin::class,
-            'instructor'     => \App\Http\Middleware\EnsureInstructor::class,
-            'student'        => \App\Http\Middleware\EnsureStudent::class,
-            'student.active' => \App\Http\Middleware\EnsureStudentActive::class,
+            'role'                 => \App\Http\Middleware\EnsureRole::class,
+            'admin'                => \App\Http\Middleware\EnsureAdmin::class,
+            'instructor'           => \App\Http\Middleware\EnsureInstructor::class,
+            'student'              => \App\Http\Middleware\EnsureStudent::class,
+            'student.active'       => \App\Http\Middleware\EnsureStudentActive::class,
+            'enrollment.completed' => \App\Http\Middleware\EnsureEnrollmentCompleted::class,
         ]);
 
         // Append global session idle timeout and performance middleware to the web stack

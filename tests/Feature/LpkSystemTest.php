@@ -920,4 +920,82 @@ class LpkSystemTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_new_google_user_must_complete_enrollment_form_before_student_dashboard(): void
+    {
+        config([
+            'services.google.client_id' => 'test-client-id',
+            'services.google.client_secret' => 'test-client-secret',
+            'services.google.redirect' => '/auth/google/callback',
+        ]);
+
+        $abstractUser = \Mockery::mock(\Laravel\Socialite\Two\User::class);
+        $abstractUser->shouldReceive('getId')->andReturn('google-uid-999');
+        $abstractUser->shouldReceive('getEmail')->andReturn('google.baru@example.com');
+        $abstractUser->shouldReceive('getName')->andReturn('Siswa Google Baru');
+        $abstractUser->shouldReceive('getAvatar')->andReturn('https://lh3.googleusercontent.com/avatar.jpg');
+
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver->user')->andReturn($abstractUser);
+
+        $callbackResponse = $this->get(route('auth.google.callback'));
+        $callbackResponse->assertRedirect(route('enrollment.create'));
+
+        $googleUser = User::where('email', 'google.baru@example.com')->first();
+        $this->assertNotNull($googleUser);
+        $this->assertSame('google-uid-999', $googleUser->google_id);
+        $this->assertTrue($googleUser->requires_enrollment);
+        $this->assertTrue($googleUser->needsEnrollmentOnboarding());
+        $this->assertAuthenticatedAs($googleUser);
+
+        // Attempt to visit student dashboard before filling enrollment -> redirected back to /daftar
+        $this->actingAs($googleUser)->get(route('student.dashboard'))->assertRedirect(route('enrollment.create'));
+        $this->actingAs($googleUser)->get(route('dashboard'))->assertRedirect(route('enrollment.create'));
+
+        // Enrollment page prefills Google user's name and email
+        $this->actingAs($googleUser)->get(route('enrollment.create'))
+            ->assertStatus(200)
+            ->assertSee('Siswa Google Baru')
+            ->assertSee('google.baru@example.com');
+
+        // Submit enrollment form -> onboarding complete
+        $submitResponse = $this->actingAs($googleUser)->post(route('enrollment.store'), [
+            'full_name' => 'Siswa Google Baru',
+            'email' => 'google.baru@example.com',
+            'phone' => '081299988877',
+            'program_id' => $this->program->id,
+            'class_id' => $this->classRoom->id,
+        ]);
+
+        $enrollment = \App\Models\Enrollment::where('user_id', $googleUser->id)->first();
+        $this->assertNotNull($enrollment);
+        $submitResponse->assertRedirect(route('enrollment.success', $enrollment->registration_number));
+
+        $googleUser->refresh();
+        $this->assertFalse($googleUser->requires_enrollment);
+        $this->assertFalse($googleUser->needsEnrollmentOnboarding());
+
+        // Student dashboard is now reachable
+        $this->actingAs($googleUser)->get(route('student.dashboard'))->assertStatus(200);
+    }
+
+    public function test_existing_google_user_logs_in_directly_to_dashboard(): void
+    {
+        config([
+            'services.google.client_id' => 'test-client-id',
+            'services.google.client_secret' => 'test-client-secret',
+            'services.google.redirect' => '/auth/google/callback',
+        ]);
+
+        $abstractUser = \Mockery::mock(\Laravel\Socialite\Two\User::class);
+        $abstractUser->shouldReceive('getId')->andReturn('google-existing-1');
+        $abstractUser->shouldReceive('getEmail')->andReturn($this->student->email);
+        $abstractUser->shouldReceive('getName')->andReturn($this->student->name);
+        $abstractUser->shouldReceive('getAvatar')->andReturn(null);
+
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver->user')->andReturn($abstractUser);
+
+        $this->get(route('auth.google.callback'))->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($this->student);
+        $this->assertSame('google-existing-1', $this->student->fresh()->google_id);
+    }
 }
