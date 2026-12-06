@@ -19,16 +19,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{ $head ?? '' }}
 </head>
-<body class="bg-slate-50 font-['Inter'] antialiased" x-data="{ sidebarOpen: false, mobileMenu: false }">
+<body class="bg-slate-50 font-['Inter'] antialiased" x-data="{ sidebarOpen: false, mobileMenu: false }" @keydown.escape.window="sidebarOpen = false">
 
     <div class="flex min-h-screen">
         {{-- Sidebar --}}
         @include('components.student.sidebar')
-
-        {{-- Overlay mobile --}}
-        <div x-show="sidebarOpen" x-cloak
-             @click="sidebarOpen = false"
-             class="fixed inset-0 z-20 bg-black/50 lg:hidden"></div>
 
         {{-- Content Area --}}
         <div class="flex flex-col flex-1 min-w-0">
@@ -50,6 +45,7 @@
         </div>
     </div>
 
+    <x-session-idle-monitor />
     {{ $scripts ?? '' }}
 </body>
 </html>

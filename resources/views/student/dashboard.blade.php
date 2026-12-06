@@ -15,18 +15,18 @@
     </div>
 
     {{-- Stats Cards --}}
-    <div class="grid grid-cols-3 gap-4 mb-6">
-        <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm text-center">
-            <div class="text-2xl font-bold text-gray-900">{{ $stats['classes'] }}</div>
-            <div class="text-xs text-gray-400 mt-1">Kelas Aktif</div>
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-100 shadow-sm text-center">
+            <div class="text-xl sm:text-2xl font-bold text-gray-900">{{ $stats['classes'] }}</div>
+            <div class="text-[11px] sm:text-xs text-gray-400 mt-1">Kelas Aktif</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm text-center">
-            <div class="text-2xl font-bold text-gray-900">{{ $stats['exam_attempts'] }}</div>
-            <div class="text-xs text-gray-400 mt-1">Ujian Selesai</div>
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-100 shadow-sm text-center">
+            <div class="text-xl sm:text-2xl font-bold text-gray-900">{{ $stats['exam_attempts'] }}</div>
+            <div class="text-[11px] sm:text-xs text-gray-400 mt-1">Ujian Selesai</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm text-center">
-            <div class="text-2xl font-bold text-gray-900">{{ number_format($stats['avg_score'], 0) }}</div>
-            <div class="text-xs text-gray-400 mt-1">Rata-rata Nilai</div>
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-100 shadow-sm text-center">
+            <div class="text-xl sm:text-2xl font-bold text-gray-900">{{ number_format($stats['avg_score'], 0) }}</div>
+            <div class="text-[11px] sm:text-xs text-gray-400 mt-1">Rata-rata Nilai</div>
         </div>
     </div>
 

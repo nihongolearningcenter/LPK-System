@@ -1,28 +1,38 @@
 @php
 $menu = [
-    ['icon' => '📊', 'label' => 'Dashboard',    'route' => 'instructor.dashboard', 'active' => 'instructor/dashboard'],
-    ['icon' => '🗓️', 'label' => 'Jadwal',       'route' => 'instructor.jadwal',    'active' => 'instructor/jadwal*'],
-    ['icon' => '🏫', 'label' => 'Kelas Saya',   'route' => 'instructor.kelas.index', 'active' => 'instructor/kelas*'],
-    ['icon' => '📖', 'label' => 'Materi',        'route' => 'instructor.materi.index', 'active' => 'instructor/materi*'],
-    ['icon' => '📌', 'label' => 'Tugas',         'route' => 'instructor.tugas.index', 'active' => 'instructor/tugas*'],
-    ['icon' => '❓', 'label' => 'Bank Soal',     'route' => 'instructor.soal.index', 'active' => 'instructor/soal*'],
-    ['icon' => '📝', 'label' => 'Ujian',         'route' => 'instructor.ujian.index', 'active' => 'instructor/ujian*'],
-    ['icon' => '✅', 'label' => 'Nilai',         'route' => 'instructor.nilai',        'active' => 'instructor/nilai*'],
+    ['icon' => '📊', 'label' => 'Dashboard',    'route' => 'instructor.dashboard',    'active' => 'instructor.dashboard'],
+    ['icon' => '🗓️', 'label' => 'Jadwal',       'route' => 'instructor.jadwal',       'active' => 'instructor.jadwal'],
+    ['icon' => '🏫', 'label' => 'Kelas Saya',   'route' => 'instructor.kelas.index',  'active' => 'instructor.kelas.*'],
+    ['icon' => '📖', 'label' => 'Materi',        'route' => 'instructor.materi.index', 'active' => 'instructor.materi.*'],
+    ['icon' => '📌', 'label' => 'Tugas',         'route' => 'instructor.tugas.index',  'active' => 'instructor.tugas.*'],
+    ['icon' => '❓', 'label' => 'Bank Soal',     'route' => 'instructor.soal.index',   'active' => 'instructor.soal.*'],
+    ['icon' => '📝', 'label' => 'Ujian',         'route' => 'instructor.ujian.index',  'active' => 'instructor.ujian.*'],
+    ['icon' => '✅', 'label' => 'Nilai',         'route' => 'instructor.nilai',        'active' => 'instructor.nilai*'],
 ];
 @endphp
-<aside class="flex flex-col w-64 bg-indigo-900 min-h-screen flex-shrink-0">
-    <div class="flex items-center gap-3 px-5 py-5 border-b border-indigo-800">
-        <img src="{{ asset('images/icon.png') }}" alt="Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm flex-shrink-0">
-        <div>
-            <div class="text-white font-bold text-sm">LPK NIHONGO</div>
-            <div class="text-indigo-300 text-xs">Panel Pengajar</div>
+<aside class="fixed lg:static inset-y-0 left-0 z-30 flex flex-col w-64 bg-indigo-900 min-h-screen flex-shrink-0 transition-transform duration-300 lg:translate-x-0"
+       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+    <div class="flex items-center justify-between gap-3 px-5 py-5 border-b border-indigo-800">
+        <div class="flex items-center gap-3 min-w-0">
+            <img src="{{ asset('images/icon.png') }}" alt="Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm flex-shrink-0">
+            <div class="min-w-0">
+                <div class="text-white font-bold text-sm truncate">LPK NIHONGO</div>
+                <div class="text-indigo-300 text-xs">Panel Pengajar</div>
+            </div>
         </div>
+        <button type="button" @click="sidebarOpen = false" aria-label="Tutup menu"
+                class="p-1.5 rounded-lg text-indigo-300 hover:text-white hover:bg-indigo-800 lg:hidden">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
     <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-0.5">
         @foreach($menu as $item)
             <a href="{{ $item['route'] !== '#' ? route($item['route']) : '#' }}"
+               @click="sidebarOpen = false"
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all
-                      {{ request()->is(ltrim($item['active'], '/'))
+                      {{ request()->routeIs($item['active'])
                          ? 'bg-indigo-600 text-white'
                          : 'text-indigo-300 hover:bg-indigo-800 hover:text-white' }}">
                 <span>{{ $item['icon'] }}</span>

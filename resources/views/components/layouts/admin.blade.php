@@ -19,21 +19,25 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{ $head ?? '' }}
 </head>
-<body class="bg-gray-100 font-['Inter'] antialiased" x-data="{ sidebarOpen: true }">
+<body class="bg-gray-100 font-['Inter'] antialiased" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen">
+
+        {{-- Mobile Overlay --}}
+        <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
+             class="fixed inset-0 z-20 bg-black/50 lg:hidden"></div>
 
         {{-- Sidebar --}}
         @include('components.admin.sidebar')
 
         {{-- Main Area --}}
-        <div class="flex flex-col flex-1 overflow-hidden">
+        <div class="flex flex-col flex-1 min-w-0">
 
             {{-- Top Bar --}}
             @include('components.admin.topbar')
 
             {{-- Page Content --}}
-            <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+            <main class="flex-1 p-4 lg:p-6 bg-gray-50">
                 {{-- Alert flash messages --}}
                 @if(session('success'))
                     <div class="mb-4 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-800 text-sm flex items-center gap-2">
@@ -53,6 +57,7 @@
         </div>
     </div>
 
+    <x-session-idle-monitor />
     {{ $scripts ?? '' }}
 </body>
 </html>

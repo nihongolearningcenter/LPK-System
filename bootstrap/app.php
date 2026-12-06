@@ -23,8 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'student.active' => \App\Http\Middleware\EnsureStudentActive::class,
         ]);
 
-        // Append global performance middleware to the web stack
+        // Append global session idle timeout and performance middleware to the web stack
         $middleware->web(append: [
+            \App\Http\Middleware\EnforceIdleSessionTimeout::class,
             \App\Http\Middleware\CompressResponse::class,
             \App\Http\Middleware\SetCacheHeaders::class,
         ]);
@@ -44,5 +45,24 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $e, \Illuminate\Http\Request $request) {
+            if ($response->getStatusCode() === 419) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'message' => 'Sesi halaman kedaluwarsa. Silakan muat ulang halaman.',
+                    ], 419);
+                }
+
+                if ($request->is('logout') || !$request->user()) {
+                    return redirect()->route('login')
+                        ->with('status', 'Sesi halaman telah kedaluwarsa karena tidak digunakan. Silakan login kembali.');
+                }
+
+                return redirect()->back()
+                    ->withInput($request->except('password', 'password_confirmation', '_token'))
+                    ->with('error', 'Sesi formulir telah kedaluwarsa. Silakan ulangi kembali.');
+            }
+
+            return $response;
+        });
     })->create();

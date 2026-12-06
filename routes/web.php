@@ -56,6 +56,13 @@ Route::get('/dashboard', function () {
     };
 })->middleware('auth')->name('dashboard');
 
+Route::get('/session/keep-alive', function () {
+    return response()->json([
+        'ok' => true,
+        'timeout_minutes' => (int) config('session.idle_timeout', 30),
+    ]);
+})->middleware('auth')->name('session.keepAlive');
+
 // ─── Dashboard Admin ─────────────────────────────────────────────────────────
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');

@@ -3,7 +3,7 @@
     <x-slot name="pageTitle">Dashboard Admin</x-slot>
 
     {{-- Stat Cards --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5 mb-8">
+    <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-5 mb-8">
         @php
         $statCards = [
             ['label' => 'Total Siswa',     'value' => $stats['total_students'],     'icon' => '👨‍🎓', 'color' => 'from-blue-500 to-blue-600'],
@@ -16,12 +16,12 @@
         @endphp
 
         @foreach($statCards as $card)
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition">
-            <div class="flex items-center justify-between mb-3">
-                <div class="text-2xl">{{ $card['icon'] }}</div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow-md transition min-w-0">
+            <div class="flex items-center justify-between mb-2 sm:mb-3">
+                <div class="text-xl sm:text-2xl">{{ $card['icon'] }}</div>
                 <div class="w-2 h-2 rounded-full bg-gradient-to-r {{ $card['color'] }}"></div>
             </div>
-            <div class="text-2xl font-bold text-gray-900">{{ $card['value'] }}</div>
+            <div class="text-lg sm:text-2xl font-bold text-gray-900 truncate">{{ $card['value'] }}</div>
             <div class="text-xs text-gray-500 mt-1">{{ $card['label'] }}</div>
         </div>
         @endforeach

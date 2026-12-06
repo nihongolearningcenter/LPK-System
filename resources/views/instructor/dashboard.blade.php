@@ -21,7 +21,7 @@
     </div>
 
     {{-- Stats --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5 mb-6">
         @php
         $statItems = [
             ['icon' => '🏫', 'label' => 'Kelas Aktif',   'value' => $stats['active_classes'],  'color' => 'from-blue-500 to-blue-600'],
@@ -29,13 +29,13 @@
         ];
         @endphp
         @foreach($statItems as $stat)
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl bg-gradient-to-br {{ $stat['color'] }}">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow-md transition flex items-center gap-3 sm:gap-4">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl flex-shrink-0 bg-gradient-to-br {{ $stat['color'] }}">
                 {{ $stat['icon'] }}
             </div>
-            <div>
-                <div class="text-2xl font-bold text-gray-900">{{ $stat['value'] }}</div>
-                <div class="text-xs text-gray-500">{{ $stat['label'] }}</div>
+            <div class="min-w-0">
+                <div class="text-xl sm:text-2xl font-bold text-gray-900">{{ $stat['value'] }}</div>
+                <div class="text-xs text-gray-500 truncate">{{ $stat['label'] }}</div>
             </div>
         </div>
         @endforeach
@@ -43,10 +43,10 @@
 
     {{-- My Classes --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6">
-        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div class="px-4 sm:px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-2">
             <h2 class="font-semibold text-gray-900">🏫 Kelas Saya</h2>
             <a href="{{ route('instructor.kelas.index') }}"
-               class="text-xs text-indigo-600 hover:text-indigo-700 font-medium">Lihat Semua →</a>
+               class="text-xs text-indigo-600 hover:text-indigo-700 font-medium whitespace-nowrap flex-shrink-0">Lihat Semua →</a>
         </div>
         @if($myClasses->isEmpty())
         <div class="py-12 text-center text-gray-400">

@@ -896,4 +896,28 @@ class LpkSystemTest extends TestCase
 
         $this->get('/artikel/slug-tidak-ada')->assertStatus(404);
     }
+
+    public function test_mobile_responsive_drawer_classes_and_idle_session_timeout(): void
+    {
+        $instructorDash = $this->actingAs($this->instructor)->get(route('instructor.dashboard'));
+        $instructorDash->assertStatus(200);
+        $instructorDash->assertSee('sidebarOpen: false', false);
+        $instructorDash->assertSee('Buka menu navigasi', false);
+        $instructorDash->assertSee('nlc-idle-toast', false);
+
+        $adminDash = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $adminDash->assertStatus(200);
+        $adminDash->assertSee('sidebarOpen: false', false);
+        $adminDash->assertSee('Buka menu navigasi', false);
+        $adminDash->assertSee('nlc-idle-toast', false);
+
+        config(['session.idle_timeout' => 15]);
+        $this->actingAs($this->student)
+            ->withSession(['last_activity_at' => time() - (16 * 60)])
+            ->get(route('student.dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status');
+
+        $this->assertGuest();
+    }
 }

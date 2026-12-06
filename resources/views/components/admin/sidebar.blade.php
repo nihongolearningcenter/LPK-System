@@ -22,25 +22,33 @@ $menu = [
 @endphp
 
 {{-- Sidebar --}}
-<aside class="flex flex-col w-64 bg-gray-900 min-h-screen flex-shrink-0"
-       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-       style="transition: transform 0.3s ease;">
+<aside class="fixed lg:static inset-y-0 left-0 z-30 flex flex-col w-64 bg-gray-900 min-h-screen flex-shrink-0 transition-transform duration-300 lg:translate-x-0"
+       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
 
     {{-- Logo --}}
-    <div class="flex items-center gap-3 px-5 py-5 border-b border-gray-800">
-        <img src="{{ asset('images/icon.png') }}" alt="Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm flex-shrink-0">
-        <div class="min-w-0">
-            <div class="text-white font-bold text-sm leading-tight truncate">LPK NIHONGO</div>
-            <div class="text-red-400 text-xs font-medium">Panel Admin</div>
+    <div class="flex items-center justify-between gap-3 px-5 py-5 border-b border-gray-800">
+        <div class="flex items-center gap-3 min-w-0">
+            <img src="{{ asset('images/icon.png') }}" alt="Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm flex-shrink-0">
+            <div class="min-w-0">
+                <div class="text-white font-bold text-sm leading-tight truncate">LPK NIHONGO</div>
+                <div class="text-red-400 text-xs font-medium">Panel Admin</div>
+            </div>
         </div>
+        <button type="button" @click="sidebarOpen = false" aria-label="Tutup menu"
+                class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 lg:hidden">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
 
     {{-- Navigation --}}
     <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-0.5">
         @foreach($menu as $item)
             <a href="{{ route($item['route']) }}"
+               @click="sidebarOpen = false"
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group
-                      {{ request()->routeIs(str_replace('*', '', $item['active']) . '*')
+                      {{ request()->routeIs(str_replace(['/', '*'], ['.', ''], $item['active']) . '*')
                          ? 'bg-red-600 text-white shadow-lg'
                          : 'text-gray-400 hover:bg-gray-800 hover:text-white' }}">
                 <span class="text-base w-5 text-center flex-shrink-0">{{ $item['icon'] }}</span>

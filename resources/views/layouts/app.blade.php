@@ -35,5 +35,6 @@
                 {{ $slot }}
             </main>
         </div>
+        <x-session-idle-monitor />
     </body>
 </html>

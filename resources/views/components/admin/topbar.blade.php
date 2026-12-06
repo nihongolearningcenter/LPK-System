@@ -1,14 +1,14 @@
-<header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+<header class="bg-white border-b border-gray-200 px-4 lg:px-6 py-3.5 lg:py-4 flex items-center justify-between gap-3 sticky top-0 z-10 flex-shrink-0">
     {{-- Toggle Sidebar + Page Title --}}
-    <div class="flex items-center gap-4">
-        <button @click="sidebarOpen = !sidebarOpen"
-                class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition lg:hidden">
+    <div class="flex items-center gap-3 min-w-0">
+        <button type="button" @click="sidebarOpen = !sidebarOpen" aria-label="Buka menu navigasi"
+                class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition lg:hidden flex-shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
         </button>
-        <div>
-            <h1 class="text-lg font-semibold text-gray-900">{{ $pageTitle ?? 'Dashboard' }}</h1>
+        <div class="min-w-0">
+            <h1 class="text-base lg:text-lg font-semibold text-gray-900 truncate">{{ $pageTitle ?? 'Dashboard' }}</h1>
             @isset($breadcrumb)
                 <nav class="flex items-center gap-1.5 text-xs text-gray-500 mt-0.5">
                     <a href="{{ route('admin.dashboard') }}" class="hover:text-red-600 transition">Admin</a>
