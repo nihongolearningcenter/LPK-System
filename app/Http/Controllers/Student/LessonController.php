@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
+use App\Support\LessonProgression;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,31 +13,46 @@ class LessonController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $classIds = $user->classes()->pluck('classes.id');
+        $progression = LessonProgression::forStudent($user);
 
-        $lessons = Lesson::with(['subject', 'author'])
-            ->where('is_published', true)
-            ->where(function ($q) use ($classIds) {
-                $q->whereIn('class_id', $classIds)
-                  ->orWhereNull('class_id');
-            })
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        return view('student.materi.index', compact('lessons'));
+        return view('student.materi.index', [
+            'lessons'      => $progression['lessons'],
+            'lessonStates' => $progression['lessonStates'],
+            'allTasks'     => $progression['allTasks'],
+            'taskStates'   => $progression['taskStates'],
+            'activeTab'    => request('tab', 'materi'),
+        ]);
     }
 
     public function show(Lesson $lesson)
     {
         $this->authorizeStudentLesson($lesson);
+
+        $user = Auth::user();
+        $state = LessonProgression::stateForLesson($user, $lesson);
+
+        if (! $state['is_unlocked']) {
+            return redirect()->route('student.materi.index')
+                ->with('error', $state['lock_reason'] ?? 'Materi ini masih terkunci.');
+        }
+
         $lesson->load(['subject', 'author']);
-        return view('student.materi.show', compact('lesson'));
+
+        return view('student.materi.show', [
+            'lesson'      => $lesson,
+            'lessonState' => $state,
+        ]);
     }
 
     public function downloadAttachment(Request $request, Lesson $lesson)
     {
         $this->authorizeStudentLesson($lesson);
+
+        $state = LessonProgression::stateForLesson(Auth::user(), $lesson);
+        if (! $state['is_unlocked']) {
+            abort(403, $state['lock_reason'] ?? 'Materi ini masih terkunci.');
+        }
+
         return $this->servePublicStorageFile(
             $lesson->file_attachment,
             $lesson->title,

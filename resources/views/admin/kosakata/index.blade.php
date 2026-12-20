@@ -1,17 +1,17 @@
-<x-layouts.admin>
-<x-slot name="title">Manajemen Kosakata</x-slot>
-<x-slot name="pageTitle">Master Kosakata</x-slot>
+<x-dynamic-component :component="$layoutComponent ?? 'layouts.admin'">
+<x-slot name="title">Manajemen Kotoba 言葉</x-slot>
+<x-slot name="pageTitle">Master Kotoba 言葉</x-slot>
 
     <div class="flex items-center justify-between mb-6">
         <div>
-            <h1 class="text-xl font-bold text-gray-900">📖 Master Kosakata Bahasa Jepang</h1>
-            <p class="text-xs text-gray-500 mt-0.5">Kelola repositori kosakata dasar hingga mahir (N5 - N1) untuk flashcard dan materi siswa</p>
+            <h1 class="text-xl font-bold text-gray-900">📝 Master Kotoba 言葉</h1>
+            <p class="text-xs text-gray-500 mt-0.5">Kelola dan edit daftar Kotoba (N5 - N1) untuk modul dan flashcard siswa</p>
         </div>
-        <a href="{{ route('admin.kosakata.create') }}"
+        <a href="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.create') }}"
            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition hover:scale-105"
            style="background: linear-gradient(135deg, #e63946, #c1121f);">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Tambah Kosakata Baru
+            Tambah Kotoba Baru
         </a>
     </div>
 
@@ -35,7 +35,7 @@
                 @endforeach
             </select>
             <button type="submit" class="px-4 py-2 text-sm font-medium text-white rounded-lg" style="background:#e63946;">Filter</button>
-            <a href="{{ route('admin.kosakata.index') }}" class="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">Reset</a>
+            <a href="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.index') }}" class="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">Reset</a>
         </form>
     </div>
 
@@ -76,12 +76,12 @@
                         </td>
                         <td class="px-6 py-4 text-right">
                             <div class="flex items-center justify-end gap-2">
-                                <a href="{{ route('admin.kosakata.edit', $v) }}"
+                                <a href="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.edit', $v) }}"
                                    class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition">
                                     ✏️ Edit
                                 </a>
-                                <form method="POST" action="{{ route('admin.kosakata.destroy', $v) }}"
-                                      onsubmit="return confirm('Hapus kosakata ini?')">
+                                <form method="POST" action="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.destroy', $v) }}"
+                                      onsubmit="return confirm('Hapus Kotoba 言葉 ini?')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 transition">
                                         🗑️ Hapus
@@ -93,8 +93,8 @@
                     @empty
                     <tr>
                         <td colspan="5" class="px-6 py-12 text-center text-gray-400">
-                            <div class="text-4xl mb-3">📖</div>
-                            Belum ada kosakata yang tersimpan.
+                            <div class="text-4xl mb-3">📝</div>
+                            Belum ada data Kotoba 言葉 yang tersimpan.
                         </td>
                     </tr>
                     @endforelse
@@ -106,5 +106,5 @@
         @endif
     </div>
 
-</x-layouts.admin>
+</x-dynamic-component>
 

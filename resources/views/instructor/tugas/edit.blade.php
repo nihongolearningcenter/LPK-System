@@ -62,6 +62,22 @@
                     </div>
                 </div>
 
+                {{-- Hubungkan ke Materi --}}
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
+                        Hubungkan ke Materi Pembelajaran (Opsional — Syarat Buka Materi Berikutnya)
+                    </label>
+                    <select name="lesson_id"
+                            class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
+                        <option value="">-- Tidak terhubung ke materi tertentu --</option>
+                        @foreach($lessons ?? [] as $lesson)
+                            <option value="{{ $lesson->id }}" {{ old('lesson_id', $assignment->lesson_id) == $lesson->id ? 'selected' : '' }}>
+                                #{{ $lesson->sort_order ?? 0 }} — {{ $lesson->title }} ({{ $lesson->subject?->name ?? 'Umum' }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
                 {{-- Deskripsi/Instruksi --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
@@ -86,8 +102,8 @@
                            class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
                 </div>
 
-                {{-- Deadline & Nilai Maksimum --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {{-- Deadline, Nilai Maksimum & Passing Grade --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
                             Batas Waktu Pengumpulan
@@ -103,6 +119,15 @@
                         </label>
                         <input type="number" step="1" min="1" max="100" name="max_score"
                                value="{{ old('max_score', $assignment->max_score) }}" required
+                               class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
+                            Nilai Passing Grade (0-100)
+                        </label>
+                        <input type="number" step="1" min="0" max="100" name="passing_grade"
+                               value="{{ old('passing_grade', $assignment->passing_grade) }}" placeholder="Misal: 75"
                                class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
                     </div>
                 </div>

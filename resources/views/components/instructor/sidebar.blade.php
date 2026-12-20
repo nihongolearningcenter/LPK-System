@@ -3,8 +3,10 @@ $menu = [
     ['icon' => '📊', 'label' => 'Dashboard',    'route' => 'instructor.dashboard',    'active' => 'instructor.dashboard'],
     ['icon' => '🗓️', 'label' => 'Jadwal',       'route' => 'instructor.jadwal',       'active' => 'instructor.jadwal'],
     ['icon' => '🏫', 'label' => 'Kelas Saya',   'route' => 'instructor.kelas.index',  'active' => 'instructor.kelas.*'],
-    ['icon' => '📖', 'label' => 'Materi',        'route' => 'instructor.materi.index', 'active' => 'instructor.materi.*'],
-    ['icon' => '📌', 'label' => 'Tugas',         'route' => 'instructor.tugas.index',  'active' => 'instructor.tugas.*'],
+    ['icon' => '📖', 'label' => 'Materi & Tugas', 'route' => 'instructor.materi.index', 'active' => ['instructor.materi.*', 'instructor.tugas.*']],
+    ['icon' => '🔤', 'label' => 'Hiragana & Katakana 【ひらがな、カタカナ】', 'route' => 'instructor.kana.index', 'active' => 'instructor.kana.*'],
+    ['icon' => '🈳', 'label' => 'Kanji (漢字)', 'route' => 'instructor.kanji.index',  'active' => 'instructor.kanji.*'],
+    ['icon' => '📝', 'label' => 'Kotoba 言葉',  'route' => 'instructor.kotoba.index', 'active' => 'instructor.kotoba.*'],
     ['icon' => '❓', 'label' => 'Bank Soal',     'route' => 'instructor.soal.index',   'active' => 'instructor.soal.*'],
     ['icon' => '📝', 'label' => 'Ujian',         'route' => 'instructor.ujian.index',  'active' => 'instructor.ujian.*'],
     ['icon' => '✅', 'label' => 'Nilai',         'route' => 'instructor.nilai',        'active' => 'instructor.nilai*'],
@@ -36,7 +38,7 @@ $menu = [
                          ? 'bg-indigo-600 text-white'
                          : 'text-indigo-300 hover:bg-indigo-800 hover:text-white' }}">
                 <span>{{ $item['icon'] }}</span>
-                <span>{{ $item['label'] }}</span>
+                <span class="leading-snug">{{ $item['label'] }}</span>
             </a>
         @endforeach
     </nav>

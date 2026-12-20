@@ -61,6 +61,8 @@ class LessonController extends Controller
             'type'             => 'required|in:text,video,audio,mixed',
             'duration_minutes' => 'nullable|integer|min:1',
             'sort_order'       => 'nullable|integer',
+            'passing_grade'    => 'nullable|numeric|min:0|max:100',
+            'is_locked'        => 'nullable|boolean',
             'is_published'     => 'nullable|boolean',
         ]);
 
@@ -81,6 +83,8 @@ class LessonController extends Controller
             'type'             => $validated['type'],
             'duration_minutes' => $validated['duration_minutes'] ?? 30,
             'sort_order'       => $validated['sort_order'] ?? 0,
+            'passing_grade'    => $request->filled('passing_grade') ? (int) $validated['passing_grade'] : null,
+            'is_locked'        => $request->boolean('is_locked'),
             'is_published'     => $request->boolean('is_published', true),
         ]);
 
@@ -129,6 +133,8 @@ class LessonController extends Controller
             'type'             => 'required|in:text,video,audio,mixed',
             'duration_minutes' => 'nullable|integer|min:1',
             'sort_order'       => 'nullable|integer',
+            'passing_grade'    => 'nullable|numeric|min:0|max:100',
+            'is_locked'        => 'nullable|boolean',
             'is_published'     => 'nullable|boolean',
         ]);
 
@@ -151,6 +157,8 @@ class LessonController extends Controller
             'type'             => $validated['type'],
             'duration_minutes' => $validated['duration_minutes'] ?? 30,
             'sort_order'       => $validated['sort_order'] ?? 0,
+            'passing_grade'    => $request->filled('passing_grade') ? (int) $validated['passing_grade'] : null,
+            'is_locked'        => $request->boolean('is_locked'),
             'is_published'     => $request->boolean('is_published'),
         ]);
 

@@ -5,11 +5,17 @@
     <div class="max-w-4xl mx-auto space-y-6">
 
         {{-- Breadcrumb --}}
-        <div class="flex items-center gap-2 text-sm text-gray-500">
-            <a href="{{ route('student.tugas.index') }}" class="hover:text-gray-700 flex items-center gap-1 font-medium">
+        <div class="flex flex-wrap items-center gap-2 text-sm text-gray-500">
+            <a href="{{ route('student.materi.index', ['tab' => 'tugas']) }}" class="hover:text-gray-700 flex items-center gap-1 font-medium">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                Kembali ke Daftar Tugas
+                Kembali ke Materi & Tugas
             </a>
+            @if($assignment->lesson)
+                <span>/</span>
+                <a href="{{ route('student.materi.show', $assignment->lesson) }}" class="hover:text-red-600 font-medium">
+                    📖 {{ $assignment->lesson->title }}
+                </a>
+            @endif
             <span>/</span>
             <span class="text-gray-900 font-medium truncate">{{ $assignment->title }}</span>
         </div>
@@ -25,6 +31,9 @@
                     {{ $assignment->subject->name }}
                 </span>
                 @endif
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800">
+                    🎯 Passing Grade: {{ \App\Support\LessonProgression::formatScore($requiredScore ?? 70) }} / {{ $assignment->max_score }}
+                </span>
                 <span class="text-xs text-gray-400">
                     Tenggat: <strong class="text-gray-700">{{ $assignment->due_date ? $assignment->due_date->format('d M Y, H:i') : 'Tanpa batas waktu' }}</strong>
                 </span>
@@ -70,8 +79,13 @@
                         </div>
 
                         @if($submission->status === 'graded')
-                            <div class="text-2xl font-black text-green-700 mb-2">
-                                Nilai: {{ $submission->score }} / {{ $assignment->max_score }}
+                            <div class="flex flex-wrap items-center gap-3 mb-2">
+                                <div class="text-2xl font-black {{ ($isPassed ?? false) ? 'text-green-700' : 'text-red-700' }}">
+                                    Nilai: {{ $submission->score }} / {{ $assignment->max_score }}
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full {{ ($isPassed ?? false) ? 'bg-emerald-200/80 text-emerald-900' : 'bg-red-200/80 text-red-900' }}">
+                                    {{ ($isPassed ?? false) ? '✅ Lulus Passing Grade — Materi Berikutnya Terbuka' : '⚠️ Belum Memenuhi Passing Grade (' . \App\Support\LessonProgression::formatScore($requiredScore ?? 70) . ')' }}
+                                </span>
                             </div>
                             @if($submission->feedback)
                             <div class="text-xs text-gray-600 bg-white/70 p-3 rounded-xl mt-2">

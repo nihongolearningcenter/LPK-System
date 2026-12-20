@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Instructor;
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\ClassRoom;
+use App\Models\Lesson;
 use App\Models\Subject;
 use App\Models\Submission;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class AssignmentController extends Controller
         $user = Auth::user();
         $classIds = ClassRoom::where('instructor_id', $user->id)->pluck('id');
 
-        $query = Assignment::with(['classRoom', 'subject'])
+        $query = Assignment::with(['classRoom', 'subject', 'lesson'])
             ->withCount('submissions')
             ->where(function ($q) use ($user, $classIds) {
                 $q->where('created_by', $user->id)
@@ -41,8 +42,18 @@ class AssignmentController extends Controller
         $user = Auth::user();
         $classes  = ClassRoom::where('instructor_id', $user->id)->get();
         $subjects = Subject::where('is_active', true)->get();
+        $classIds = $classes->pluck('id');
+        $lessons  = Lesson::with('subject')
+            ->where(function ($q) use ($user, $classIds) {
+                $q->where('created_by', $user->id)
+                  ->orWhereIn('class_id', $classIds)
+                  ->orWhereNull('class_id');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
 
-        return view('instructor.tugas.create', compact('classes', 'subjects'));
+        return view('instructor.tugas.create', compact('classes', 'subjects', 'lessons'));
     }
 
     public function store(Request $request)
@@ -50,11 +61,13 @@ class AssignmentController extends Controller
         $validated = $request->validate([
             'class_id'              => 'required|exists:classes,id',
             'subject_id'            => 'nullable|exists:subjects,id',
+            'lesson_id'             => 'nullable|exists:lessons,id',
             'title'                 => 'required|string|max:255',
             'description'           => 'nullable|string',
             'file_attachment'       => 'nullable|file|max:10240',
             'due_date'              => 'nullable|date',
             'max_score'             => 'required|numeric|min:1|max:100',
+            'passing_grade'         => 'nullable|numeric|min:0|max:100',
             'allow_late_submission' => 'boolean',
             'is_published'          => 'boolean',
         ]);
@@ -67,12 +80,14 @@ class AssignmentController extends Controller
         Assignment::create([
             'class_id'              => $validated['class_id'],
             'subject_id'            => $validated['subject_id'] ?? null,
+            'lesson_id'             => $validated['lesson_id'] ?? null,
             'created_by'            => Auth::id(),
             'title'                 => $validated['title'],
             'description'           => $validated['description'] ?? null,
             'file_attachment'       => $filePath,
             'due_date'              => $validated['due_date'] ?? null,
             'max_score'             => $validated['max_score'],
+            'passing_grade'         => $request->filled('passing_grade') ? (int) $validated['passing_grade'] : null,
             'allow_late_submission' => $request->boolean('allow_late_submission'),
             'is_published'          => $request->boolean('is_published'),
         ]);
@@ -122,11 +137,22 @@ class AssignmentController extends Controller
         $user = Auth::user();
         $classes  = ClassRoom::where('instructor_id', $user->id)->get();
         $subjects = Subject::where('is_active', true)->get();
+        $classIds = $classes->pluck('id');
+        $lessons  = Lesson::with('subject')
+            ->where(function ($q) use ($user, $classIds) {
+                $q->where('created_by', $user->id)
+                  ->orWhereIn('class_id', $classIds)
+                  ->orWhereNull('class_id');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
 
         return view('instructor.tugas.edit', [
             'assignment' => $tuga,
             'classes'    => $classes,
             'subjects'   => $subjects,
+            'lessons'    => $lessons,
         ]);
     }
 
@@ -135,11 +161,13 @@ class AssignmentController extends Controller
         $validated = $request->validate([
             'class_id'              => 'required|exists:classes,id',
             'subject_id'            => 'nullable|exists:subjects,id',
+            'lesson_id'             => 'nullable|exists:lessons,id',
             'title'                 => 'required|string|max:255',
             'description'           => 'nullable|string',
             'file_attachment'       => 'nullable|file|max:10240',
             'due_date'              => 'nullable|date',
             'max_score'             => 'required|numeric|min:1|max:100',
+            'passing_grade'         => 'nullable|numeric|min:0|max:100',
             'allow_late_submission' => 'boolean',
             'is_published'          => 'boolean',
         ]);
@@ -155,11 +183,13 @@ class AssignmentController extends Controller
         $tuga->update([
             'class_id'              => $validated['class_id'],
             'subject_id'            => $validated['subject_id'] ?? null,
+            'lesson_id'             => $validated['lesson_id'] ?? null,
             'title'                 => $validated['title'],
             'description'           => $validated['description'] ?? null,
             'file_attachment'       => $filePath,
             'due_date'              => $validated['due_date'] ?? null,
             'max_score'             => $validated['max_score'],
+            'passing_grade'         => $request->filled('passing_grade') ? (int) $validated['passing_grade'] : null,
             'allow_late_submission' => $request->boolean('allow_late_submission'),
             'is_published'          => $request->boolean('is_published'),
         ]);

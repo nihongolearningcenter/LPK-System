@@ -998,4 +998,238 @@ class LpkSystemTest extends TestCase
         $this->assertAuthenticatedAs($this->student);
         $this->assertSame('google-existing-1', $this->student->fresh()->google_id);
     }
+
+    public function test_admin_can_delete_enrollment_record_and_inactive_orphan_user(): void
+    {
+        $inactiveUser = User::factory()->create([
+            'role'      => 'student',
+            'is_active' => false,
+        ]);
+
+        $enrollmentInactive = \App\Models\Enrollment::create([
+            'registration_number' => 'REG-TEST-001',
+            'user_id'             => $inactiveUser->id,
+            'program_id'          => $this->program->id,
+            'class_id'            => $this->classRoom->id,
+            'full_name'           => $inactiveUser->name,
+            'email'               => $inactiveUser->email,
+            'phone'               => '081234567890',
+            'status'              => 'pending',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.pendaftaran.destroy', $enrollmentInactive))
+            ->assertRedirect(route('admin.pendaftaran.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('enrollments', ['id' => $enrollmentInactive->id]);
+        $this->assertDatabaseMissing('users', ['id' => $inactiveUser->id]);
+
+        $enrollmentActive = \App\Models\Enrollment::create([
+            'registration_number' => 'REG-TEST-002',
+            'user_id'             => $this->student->id,
+            'program_id'          => $this->program->id,
+            'class_id'            => $this->classRoom->id,
+            'full_name'           => $this->student->name,
+            'email'               => $this->student->email,
+            'phone'               => '081234567891',
+            'status'              => 'accepted',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.pendaftaran.destroy', $enrollmentActive))
+            ->assertRedirect(route('admin.pendaftaran.index'));
+
+        $this->assertDatabaseMissing('enrollments', ['id' => $enrollmentActive->id]);
+        $this->assertDatabaseHas('users', ['id' => $this->student->id]);
+    }
+
+    public function test_admin_and_instructor_can_edit_kanji_kana_kotoba_and_student_flashcards_work(): void
+    {
+        // Admin creates and updates Kanji
+        $this->actingAs($this->admin)->post(route('admin.kanji.store'), [
+            'character'   => '語',
+            'onyomi'      => 'ゴ',
+            'kunyomi'     => 'かた.る',
+            'meaning'     => 'Bahasa, Kata',
+            'jlpt_level'  => 'N5',
+            'strokes'     => 14,
+            'is_active'   => 1,
+        ])->assertRedirect(route('admin.kanji.index'));
+
+        $kanji = \App\Models\Kanji::where('character', '語')->firstOrFail();
+
+        $this->actingAs($this->instructor)->put(route('instructor.kanji.update', $kanji), [
+            'character'   => '語',
+            'onyomi'      => 'ゴ',
+            'kunyomi'     => 'かた.る',
+            'meaning'     => 'Bahasa Jepang (Diedit Pengajar)',
+            'jlpt_level'  => 'N5',
+            'strokes'     => 14,
+            'is_active'   => 1,
+        ])->assertRedirect(route('instructor.kanji.index'));
+
+        // Admin creates & Instructor edits Kana
+        $this->actingAs($this->admin)->post(route('admin.kana.store'), [
+            'script'    => 'hiragana',
+            'character' => 'ゐ',
+            'romaji'    => 'wi',
+            'row_group' => 'Tambahan',
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.kana.index'));
+
+        $kana = \App\Models\Kana::where('character', 'ゐ')->firstOrFail();
+
+        $this->actingAs($this->instructor)->put(route('instructor.kana.update', $kana), [
+            'script'    => 'hiragana',
+            'character' => 'ゐ',
+            'romaji'    => 'wi-edit',
+            'row_group' => 'Tambahan',
+            'is_active' => 1,
+        ])->assertRedirect(route('instructor.kana.index'));
+
+        // Instructor creates & Admin edits Kotoba
+        $this->actingAs($this->instructor)->post(route('instructor.kotoba.store'), [
+            'japanese'    => '先生',
+            'hiragana'    => 'せんせい',
+            'romaji'      => 'sensei',
+            'meaning_id'  => 'Guru / Pengajar',
+            'jlpt_level'  => 'N5',
+        ])->assertRedirect(route('instructor.kotoba.index'));
+
+        $kotoba = \App\Models\Vocabulary::where('japanese', '先生')->firstOrFail();
+
+        $this->actingAs($this->admin)->put(route('admin.kosakata.update', $kotoba), [
+            'japanese'    => '先生',
+            'hiragana'    => 'せんせい',
+            'romaji'      => 'sensei',
+            'meaning_id'  => 'Sensei / Pengajar LPK',
+            'jlpt_level'  => 'N5',
+        ])->assertRedirect(route('admin.kosakata.index'));
+
+        // Student views updated pages + flashcards
+        $this->actingAs($this->student)->get(route('student.kanji'))
+            ->assertStatus(200)
+            ->assertSee('Bahasa Jepang (Diedit Pengajar)');
+
+        $this->actingAs($this->student)->get(route('student.kanji.flashcard'))
+            ->assertStatus(200)
+            ->assertSee('Mode Flashcard')
+            ->assertSee("tab: 'flashcard'", false);
+
+        $this->actingAs($this->student)->get(route('student.hiragana-katakana'))
+            ->assertStatus(200)
+            ->assertSee('wi-edit');
+
+        $this->actingAs($this->student)->get(route('student.hiragana-katakana.flashcard'))
+            ->assertStatus(200)
+            ->assertSee('Mode Flashcard')
+            ->assertSee("tab: 'flashcard'", false);
+
+        $this->actingAs($this->student)->get(route('student.kosakata.index'))
+            ->assertStatus(200)
+            ->assertSee('Kotoba')
+            ->assertSee('Sensei / Pengajar LPK');
+    }
+
+    public function test_lesson_and_assignment_locking_unlocks_only_after_passing_grade(): void
+    {
+        $lesson1 = \App\Models\Lesson::create([
+            'subject_id'    => $this->subject->id,
+            'class_id'      => $this->classRoom->id,
+            'created_by'    => $this->instructor->id,
+            'title'         => 'Bab 1: Salam Pembuka',
+            'sort_order'    => 1,
+            'passing_grade' => 75,
+            'is_locked'     => false,
+            'type'          => 'text',
+            'is_published'  => true,
+        ]);
+
+        $lesson2 = \App\Models\Lesson::create([
+            'subject_id'    => $this->subject->id,
+            'class_id'      => $this->classRoom->id,
+            'created_by'    => $this->instructor->id,
+            'title'         => 'Bab 2: Perkenalan Lanjut',
+            'sort_order'    => 2,
+            'passing_grade' => 80,
+            'is_locked'     => true,
+            'type'          => 'text',
+            'is_published'  => true,
+        ]);
+
+        $task1 = Assignment::create([
+            'class_id'      => $this->classRoom->id,
+            'subject_id'    => $this->subject->id,
+            'lesson_id'     => $lesson1->id,
+            'created_by'    => $this->instructor->id,
+            'title'         => 'Evaluasi Bab 1',
+            'max_score'     => 100,
+            'passing_grade' => 75,
+            'is_published'  => true,
+        ]);
+
+        $task2 = Assignment::create([
+            'class_id'      => $this->classRoom->id,
+            'subject_id'    => $this->subject->id,
+            'lesson_id'     => $lesson2->id,
+            'created_by'    => $this->instructor->id,
+            'title'         => 'Evaluasi Bab 2',
+            'max_score'     => 100,
+            'passing_grade' => 80,
+            'is_published'  => true,
+        ]);
+
+        // Initially Lesson 1 open, Lesson 2 and Task 2 locked
+        $this->actingAs($this->student)->get(route('student.materi.index'))
+            ->assertStatus(200)
+            ->assertSee('Bab 1: Salam Pembuka')
+            ->assertSee('Bab 2: Perkenalan Lanjut')
+            ->assertSee('Terkunci');
+
+        $this->actingAs($this->student)->get(route('student.materi.show', $lesson1))
+            ->assertStatus(200)
+            ->assertSee('Evaluasi Bab 1');
+
+        $this->actingAs($this->student)->get(route('student.materi.show', $lesson2))
+            ->assertRedirect(route('student.materi.index'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($this->student)->get(route('student.tugas.show', $task2))
+            ->assertRedirect(route('student.materi.index'))
+            ->assertSessionHas('error');
+
+        // Student submits task1 from lesson1
+        $this->actingAs($this->student)->post(route('student.tugas.submit', $task1), [
+            'answer_text' => 'Ohayou gozaimasu',
+            'from_lesson' => 1,
+        ])->assertRedirect(route('student.materi.show', $lesson1));
+
+        $submission = \App\Models\Submission::where('assignment_id', $task1->id)
+            ->where('student_id', $this->student->id)
+            ->firstOrFail();
+
+        // Grade below passing grade (60 < 75) -> Lesson 2 remains locked
+        $this->actingAs($this->instructor)->post(route('instructor.tugas.grade', [$task1, $submission]), [
+            'score'    => 60,
+            'feedback' => 'Perlu perbaikan',
+        ])->assertRedirect();
+
+        $this->actingAs($this->student)->get(route('student.materi.show', $lesson2))
+            ->assertRedirect(route('student.materi.index'));
+
+        // Grade meets passing grade (80 >= 75) -> Lesson 2 & Task 2 unlock
+        $this->actingAs($this->instructor)->post(route('instructor.tugas.grade', [$task1, $submission]), [
+            'score'    => 80,
+            'feedback' => 'Bagus, lulus passing grade',
+        ])->assertRedirect();
+
+        $this->actingAs($this->student)->get(route('student.materi.show', $lesson2))
+            ->assertStatus(200)
+            ->assertSee('Bab 2: Perkenalan Lanjut');
+
+        $this->actingAs($this->student)->get(route('student.tugas.show', $task2))
+            ->assertStatus(200)
+            ->assertSee('Evaluasi Bab 2');
+    }
 }

@@ -277,6 +277,16 @@
                         @endif
                     </div>
                 @endif
+
+                <form method="POST" action="{{ route('admin.pendaftaran.destroy', $pendaftaran) }}"
+                      onsubmit="return confirm('Yakin ingin menghapus data pendaftaran {{ addslashes($pendaftaran->full_name) }} secara permanen?')"
+                      class="mt-4 pt-4 border-t border-gray-100">
+                    @csrf @method('DELETE')
+                    <button type="submit"
+                            class="w-full py-2.5 rounded-xl text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition flex items-center justify-center gap-1.5">
+                        🗑️ Hapus Data Pendaftaran
+                    </button>
+                </form>
             </div>
 
             {{-- Linked User Account Info --}}

@@ -95,10 +95,10 @@
             <h2 class="text-base font-semibold text-gray-900 pt-2">🎯 Belajar Sekarang</h2>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 @foreach([
-                    ['icon' => '🔤', 'label' => 'Hiragana & Katakana', 'route' => 'student.hiragana-katakana', 'color' => 'bg-blue-50 text-blue-700'],
-                    ['icon' => '🈳', 'label' => 'Kanji',               'route' => 'student.kanji',             'color' => 'bg-purple-50 text-purple-700'],
-                    ['icon' => '📝', 'label' => 'Kosakata',            'route' => 'student.kosakata.index',    'color' => 'bg-green-50 text-green-700'],
-                    ['icon' => '🎯', 'label' => 'Latihan JLPT',        'route' => 'student.jlpt.index',        'color' => 'bg-red-50 text-red-700'],
+                    ['icon' => '🔤', 'label' => 'Hiragana & Katakana 【ひらがな、カタカナ】', 'route' => 'student.hiragana-katakana', 'color' => 'bg-blue-50 text-blue-700'],
+                    ['icon' => '🈳', 'label' => 'Kanji (漢字)',        'route' => 'student.kanji',             'color' => 'bg-purple-50 text-purple-700'],
+                    ['icon' => '📝', 'label' => 'Kotoba 言葉',         'route' => 'student.kosakata.index',    'color' => 'bg-green-50 text-green-700'],
+                    ['icon' => '📖', 'label' => 'Materi & Tugas',      'route' => 'student.materi.index',      'color' => 'bg-red-50 text-red-700'],
                 ] as $shortcut)
                 <a href="{{ route($shortcut['route']) }}"
                    class="flex flex-col items-center gap-2 p-4 rounded-xl {{ $shortcut['color'] }} border border-current/10 hover:scale-105 transition text-center">

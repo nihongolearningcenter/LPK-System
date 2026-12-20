@@ -1,10 +1,10 @@
-<x-layouts.admin>
-<x-slot name="title">Edit Kosakata</x-slot>
-<x-slot name="pageTitle">Edit Kosakata</x-slot>
+<x-dynamic-component :component="$layoutComponent ?? 'layouts.admin'">
+<x-slot name="title">Edit Kotoba 言葉</x-slot>
+<x-slot name="pageTitle">Edit Kotoba 言葉</x-slot>
 
     <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-2 text-sm text-gray-500">
-            <a href="{{ route('admin.kosakata.index') }}" class="hover:text-gray-700 flex items-center gap-1 font-medium">
+            <a href="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.index') }}" class="hover:text-gray-700 flex items-center gap-1 font-medium">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 Kembali
             </a>
@@ -14,7 +14,7 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 max-w-3xl">
-        <form method="POST" action="{{ route('admin.kosakata.update', $vocab) }}">
+        <form method="POST" action="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.update', $vocab) }}">
             @csrf @method('PUT')
 
             <div class="space-y-5">
@@ -91,21 +91,14 @@
             </div>
 
             <div class="mt-8 pt-5 border-t border-gray-100 flex items-center justify-between">
-                <form method="POST" action="{{ route('admin.kosakata.destroy', $vocab) }}" onsubmit="return confirm('Hapus kosakata ini?')">
-                    @csrf @method('DELETE')
-                    <button type="submit" class="text-xs text-red-600 font-semibold hover:underline">Hapus Kosakata</button>
-                </form>
-
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('admin.kosakata.index') }}" class="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Batal</a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
-                            style="background: linear-gradient(135deg, #e63946, #c1121f);">
-                        Simpan Perubahan
-                    </button>
-                </div>
+                <a href="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.index') }}" class="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Batal</a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+                        style="background: linear-gradient(135deg, #e63946, #c1121f);">
+                    Simpan Perubahan
+                </button>
             </div>
         </form>
     </div>
 
-</x-layouts.admin>
+</x-dynamic-component>
 

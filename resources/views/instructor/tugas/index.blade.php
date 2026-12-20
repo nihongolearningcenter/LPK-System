@@ -3,16 +3,28 @@
 <x-slot name="pageTitle">Tugas & Latihan Siswa</x-slot>
 
     {{-- Top Action Bar --}}
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
-            <h1 class="text-xl font-bold text-gray-900">Tugas Siswa (課題一覧)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola penugasan, batas waktu, dan periksa pengumpulan tugas siswa</p>
+            <h1 class="text-xl font-bold text-gray-900">📖 Materi & Tugas Siswa (教材・課題一覧)</h1>
+            <p class="text-sm text-gray-500 mt-0.5">Kelola penugasan, materi terkait, passing grade, dan periksa pengumpulan tugas siswa</p>
         </div>
         <a href="{{ route('instructor.tugas.create') }}"
            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition hover:scale-105"
            style="background: linear-gradient(135deg, #e63946, #c1121f);">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Buat Tugas Baru
+        </a>
+    </div>
+
+    {{-- Tab Switcher Materi & Tugas --}}
+    <div class="inline-flex items-center gap-1 p-1 bg-white border border-gray-200 rounded-xl shadow-xs mb-6">
+        <a href="{{ route('instructor.materi.index') }}"
+           class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100">
+            📖 Daftar Materi
+        </a>
+        <a href="{{ route('instructor.tugas.index') }}"
+           class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-xs">
+            📌 Daftar Tugas
         </a>
     </div>
 
@@ -54,6 +66,16 @@
                         <td class="px-6 py-4">
                             <div class="font-semibold text-gray-900">{{ $task->title }}</div>
                             <div class="text-xs text-gray-400 mt-0.5 line-clamp-1">{{ Str::limit(strip_tags($task->description), 60) }}</div>
+                            @if($task->lesson || $task->passing_grade !== null)
+                            <div class="flex flex-wrap gap-1.5 mt-1">
+                                @if($task->lesson)
+                                    <span class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">📖 {{ $task->lesson->title }}</span>
+                                @endif
+                                @if($task->passing_grade !== null)
+                                    <span class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">🎯 Passing Grade: {{ $task->passing_grade }}</span>
+                                @endif
+                            </div>
+                            @endif
                         </td>
                         <td class="px-6 py-4">
                             <div class="font-medium text-gray-800">{{ $task->classRoom?->name ?? '-' }}</div>

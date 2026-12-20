@@ -89,12 +89,85 @@
 
         <div class="flex items-center justify-between pt-2">
             <a href="{{ route('student.materi.index') }}" class="px-5 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">
-                ← Kembali ke Daftar Materi
+                ← Kembali ke Materi & Tugas
             </a>
             <a href="{{ route('student.kosakata.index') }}" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-white transition hover:opacity-90 shadow-sm" style="background:#e63946;">
-                Pelajari Kosakata Terkait →
+                Pelajari Kotoba 言葉 →
             </a>
         </div>
+
+        {{-- Linked Tugas Evaluasi Materi --}}
+        @php $lessonTasks = $lessonState['tasks'] ?? collect(); @endphp
+        @if($lessonTasks->isNotEmpty())
+        <div class="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 shadow-sm space-y-6">
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">📌 Tugas Evaluasi Materi</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Kumpulkan tugas di bawah ini dan penuhi passing grade untuk membuka materi berikutnya.</p>
+            </div>
+
+            @foreach($lessonTasks as $tState)
+                @php
+                    $task = $tState['assignment'];
+                    $sub = $tState['submission'];
+                    $reqFormatted = \App\Support\LessonProgression::formatScore($tState['required_score']);
+                @endphp
+                <div class="rounded-2xl border {{ $tState['passed'] ? 'border-emerald-200 bg-emerald-50/40' : 'border-gray-200 bg-gray-50/60' }} p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                    🎯 Passing Grade: {{ $reqFormatted }} / {{ $task->max_score }}
+                                </span>
+                                @if($tState['passed'])
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                        ✅ Lulus (Nilai: {{ $tState['score'] }})
+                                    </span>
+                                @elseif($tState['graded'])
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700">
+                                        ⚠️ Nilai {{ $tState['score'] }} (Belum Memenuhi {{ $reqFormatted }})
+                                    </span>
+                                @elseif($sub)
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                                        📥 Sudah Dikumpul (Menunggu Penilaian)
+                                    </span>
+                                @else
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800">
+                                        ⏳ Belum Dikumpul
+                                    </span>
+                                @endif
+                            </div>
+                            <h3 class="text-base font-bold text-gray-900">{{ $task->title }}</h3>
+                            @if($task->description)
+                                <p class="text-xs text-gray-600 mt-1">{{ $task->description }}</p>
+                            @endif
+                        </div>
+                        <a href="{{ route('student.tugas.show', $task) }}"
+                           class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 self-start flex-shrink-0">
+                            Detail Tugas →
+                        </a>
+                    </div>
+
+                    <form method="POST" action="{{ route('student.tugas.submit', $task) }}" enctype="multipart/form-data" class="space-y-3 pt-2 border-t border-gray-200/70">
+                        @csrf
+                        <input type="hidden" name="from_lesson" value="1">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Jawaban Tugas</label>
+                            <textarea name="answer_text" rows="3" placeholder="Tulis jawaban tugas Anda di sini..."
+                                      class="w-full text-sm border border-gray-200 rounded-xl p-3 bg-white focus:outline-none focus:border-red-400">{{ old('answer_text', $sub?->answer_text) }}</textarea>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <input type="file" name="file_submission"
+                                   class="text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition"
+                                    style="background: linear-gradient(135deg, #e63946, #c1121f);">
+                                {{ $sub ? 'Perbarui Jawaban Tugas' : 'Kumpul Tugas Materi' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+        @endif
 
     </div>
 

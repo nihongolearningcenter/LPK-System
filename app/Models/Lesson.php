@@ -23,12 +23,16 @@ class Lesson extends Model
         'audio_file',
         'type',
         'duration_minutes',
+        'passing_grade',
         'sort_order',
         'is_published',
+        'is_locked',
     ];
 
     protected $casts = [
-        'is_published' => 'boolean',
+        'passing_grade' => 'decimal:2',
+        'is_published'  => 'boolean',
+        'is_locked'     => 'boolean',
     ];
 
     protected static function boot()
@@ -55,6 +59,11 @@ class Lesson extends Model
     public function author()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function assignments()
+    {
+        return $this->hasMany(Assignment::class);
     }
 
     public function scopePublished($query)

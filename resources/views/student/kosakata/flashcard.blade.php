@@ -1,6 +1,6 @@
 <x-layouts.student>
-<x-slot name="title">Flashcard Kosakata</x-slot>
-<x-slot name="pageTitle">Flashcard Kosakata</x-slot>
+<x-slot name="title">Flashcard Kotoba 言葉</x-slot>
+<x-slot name="pageTitle">Flashcard Kotoba 言葉</x-slot>
 
     @php
     $cards = $cards ?? [
@@ -104,13 +104,13 @@
             <div class="bg-green-50 border border-green-200 rounded-3xl p-6">
                 <div class="text-4xl mb-2">🎉 お疲れ様でした！</div>
                 <div class="font-bold text-gray-900 text-lg mb-1">Hebat! Semua kartu telah selesai!</div>
-                <p class="text-sm text-gray-600 mb-4">Anda telah mengulas seluruh daftar kosakata pada sesi ini.</p>
+                <p class="text-sm text-gray-600 mb-4">Anda telah mengulas seluruh daftar Kotoba 言葉 pada sesi ini.</p>
                 <div class="flex items-center justify-center gap-3">
                     <button @click="restart()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition hover:opacity-90" style="background:#e63946;">
                         🔄 Ulangi Lagi
                     </button>
                     <a href="{{ route('student.kosakata.index') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition">
-                        Daftar Kosakata
+                        Daftar Kotoba 言葉
                     </a>
                 </div>
             </div>

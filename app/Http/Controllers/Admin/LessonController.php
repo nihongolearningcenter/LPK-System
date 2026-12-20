@@ -54,6 +54,8 @@ class LessonController extends Controller
             'type'             => 'required|in:text,video,audio,mixed',
             'duration_minutes' => 'nullable|integer|min:1',
             'sort_order'       => 'nullable|integer',
+            'passing_grade'    => 'nullable|numeric|min:0|max:100',
+            'is_locked'        => 'nullable|boolean',
             'is_published'     => 'nullable|boolean',
         ]);
 
@@ -61,9 +63,11 @@ class LessonController extends Controller
             $validated['file_attachment'] = $request->file('file_attachment')->store('lessons', 'public');
         }
 
-        $validated['created_by']   = auth()->id();
-        $validated['is_published'] = $request->has('is_published');
-        $validated['slug']         = Str::slug($validated['title']) . '-' . Str::random(5);
+        $validated['created_by']    = auth()->id();
+        $validated['is_published']  = $request->has('is_published');
+        $validated['is_locked']     = $request->boolean('is_locked');
+        $validated['passing_grade'] = $request->filled('passing_grade') ? (int) $validated['passing_grade'] : null;
+        $validated['slug']          = Str::slug($validated['title']) . '-' . Str::random(5);
 
         Lesson::create($validated);
 
@@ -104,6 +108,8 @@ class LessonController extends Controller
             'type'             => 'required|in:text,video,audio,mixed',
             'duration_minutes' => 'nullable|integer|min:1',
             'sort_order'       => 'nullable|integer',
+            'passing_grade'    => 'nullable|numeric|min:0|max:100',
+            'is_locked'        => 'nullable|boolean',
             'is_published'     => 'nullable|boolean',
         ]);
 
@@ -111,7 +117,9 @@ class LessonController extends Controller
             $validated['file_attachment'] = $request->file('file_attachment')->store('lessons', 'public');
         }
 
-        $validated['is_published'] = $request->has('is_published');
+        $validated['is_published']  = $request->has('is_published');
+        $validated['is_locked']     = $request->boolean('is_locked');
+        $validated['passing_grade'] = $request->filled('passing_grade') ? (int) $validated['passing_grade'] : null;
         $materi->update($validated);
 
         return redirect()->route('admin.materi.index')->with('success', 'Materi pelajaran berhasil diperbarui!');

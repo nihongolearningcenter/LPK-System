@@ -1,20 +1,20 @@
-<x-layouts.admin>
-<x-slot name="title">Tambah Kosakata Baru</x-slot>
-<x-slot name="pageTitle">Tambah Kosakata</x-slot>
+<x-dynamic-component :component="$layoutComponent ?? 'layouts.admin'">
+<x-slot name="title">Tambah Kotoba 言葉 Baru</x-slot>
+<x-slot name="pageTitle">Tambah Kotoba 言葉</x-slot>
 
     <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-2 text-sm text-gray-500">
-            <a href="{{ route('admin.kosakata.index') }}" class="hover:text-gray-700 flex items-center gap-1 font-medium">
+            <a href="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.index') }}" class="hover:text-gray-700 flex items-center gap-1 font-medium">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                Kembali ke Master Kosakata
+                Kembali ke Master Kotoba 言葉
             </a>
             <span>/</span>
-            <span class="text-gray-900 font-medium">Tambah Kosakata Baru</span>
+            <span class="text-gray-900 font-medium">Tambah Kotoba Baru</span>
         </div>
     </div>
 
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 max-w-3xl">
-        <form method="POST" action="{{ route('admin.kosakata.store') }}">
+        <form method="POST" action="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.store') }}">
             @csrf
 
             <div class="space-y-5">
@@ -91,14 +91,14 @@
             </div>
 
             <div class="mt-8 pt-5 border-t border-gray-100 flex items-center justify-end gap-3">
-                <a href="{{ route('admin.kosakata.index') }}" class="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Batal</a>
+                <a href="{{ route(($kotobaRouteBase ?? 'admin.kosakata') . '.index') }}" class="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition">Batal</a>
                 <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
                         style="background: linear-gradient(135deg, #e63946, #c1121f);">
-                    Simpan Kosakata
+                    Simpan Kotoba
                 </button>
             </div>
         </form>
     </div>
 
-</x-layouts.admin>
+</x-dynamic-component>
 

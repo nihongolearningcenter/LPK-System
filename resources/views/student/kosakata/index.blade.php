@@ -1,11 +1,11 @@
 <x-layouts.student>
-<x-slot name="title">Kosakata Bahasa Jepang</x-slot>
-<x-slot name="pageTitle">Kosakata</x-slot>
+<x-slot name="title">Kotoba 言葉 — Bahasa Jepang</x-slot>
+<x-slot name="pageTitle">Kotoba 言葉</x-slot>
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-xl font-bold text-gray-900">📖 Kosakata Bahasa Jepang</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Pelajari kosakata esensial JLPT N5 & N4 beserta cara baca dan artinya</p>
+            <h1 class="text-xl font-bold text-gray-900">📝 Kotoba 言葉 (Kosakata Bahasa Jepang)</h1>
+            <p class="text-sm text-gray-500 mt-0.5">Pelajari Kotoba esensial JLPT N5 & N4 beserta cara baca dan artinya</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('student.kosakata.flashcard') }}"
@@ -111,7 +111,7 @@
         <div>
             <div class="text-3xl mb-2">🃏</div>
             <h3 class="font-bold text-lg">Hafalkan dengan Mode Flashcard!</h3>
-            <p class="text-white/80 text-sm mt-1 max-w-xl">Uji ingatan Anda dengan kartu bolak-balik interaktif untuk mengingat arti dan cara baca kosakata secara cepat.</p>
+            <p class="text-white/80 text-sm mt-1 max-w-xl">Uji ingatan Anda dengan kartu bolak-balik interaktif untuk mengingat arti dan cara baca Kotoba 言葉 secara cepat.</p>
         </div>
         <a href="{{ route('student.kosakata.flashcard') }}"
            class="inline-flex items-center justify-center px-6 py-3 rounded-2xl text-sm font-bold bg-white text-red-600 hover:bg-gray-50 transition shadow-sm flex-shrink-0">

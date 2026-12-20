@@ -2,16 +2,34 @@
 <x-slot name="title">Manajemen Materi Pelajaran</x-slot>
 <x-slot name="pageTitle">Materi Pelajaran</x-slot>
 
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
-            <h1 class="text-xl font-bold text-gray-900">📖 Modul & Materi Pelajaran</h1>
-            <p class="text-xs text-gray-500 mt-0.5">Kelola modul pembelajaran teks, video pembelajaran, dan dokumen PDF</p>
+            <h1 class="text-xl font-bold text-gray-900">📖 Materi & Tugas Pembelajaran</h1>
+            <p class="text-xs text-gray-500 mt-0.5">Kelola modul pembelajaran bertahap, passing grade kelulusan, dan tugas siswa</p>
         </div>
-        <a href="{{ route('admin.materi.create') }}"
-           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition hover:scale-105"
-           style="background: linear-gradient(135deg, #e63946, #c1121f);">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Tambah Materi Baru
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.tugas.create') }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition">
+                📌 + Buat Tugas
+            </a>
+            <a href="{{ route('admin.materi.create') }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition hover:scale-105"
+               style="background: linear-gradient(135deg, #e63946, #c1121f);">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Tambah Materi Baru
+            </a>
+        </div>
+    </div>
+
+    {{-- Tab Switcher Materi & Tugas --}}
+    <div class="inline-flex items-center gap-1 p-1 bg-white border border-gray-200 rounded-xl shadow-xs mb-6">
+        <a href="{{ route('admin.materi.index') }}"
+           class="px-4 py-2 rounded-lg text-xs font-semibold bg-red-600 text-white shadow-xs">
+            📖 Daftar Materi
+        </a>
+        <a href="{{ route('admin.tugas.index') }}"
+           class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100">
+            📌 Daftar Tugas
         </a>
     </div>
 
@@ -58,6 +76,7 @@
                 <p class="text-xs text-gray-500 line-clamp-2 mb-4">{{ $lesson->description ?? 'Tidak ada deskripsi.' }}</p>
 
                 <div class="text-xs text-gray-400 space-y-1 mb-4">
+                    <div>📑 Urutan Bab: <strong class="text-gray-700">#{{ $lesson->sort_order ?? 0 }}</strong></div>
                     @if($lesson->duration_minutes)
                     <div>⏱️ Durasi: <strong class="text-gray-700">{{ $lesson->duration_minutes }} menit</strong></div>
                     @endif
@@ -65,6 +84,14 @@
                     <div>🏫 Khusus Kelas: <strong class="text-gray-700">{{ $lesson->classRoom->name }}</strong></div>
                     @else
                     <div>🌐 Berlaku: <strong class="text-gray-700">Semua Kelas</strong></div>
+                    @endif
+                    @if($lesson->passing_grade !== null)
+                    <div>🎯 Passing Grade: <strong class="text-emerald-700">{{ $lesson->passing_grade }}</strong></div>
+                    @endif
+                    @if($lesson->is_locked)
+                    <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold mt-1">
+                        🔒 Terkunci (Butuh Lulus Materi Sebelumnya)
+                    </div>
                     @endif
                 </div>
             </div>

@@ -87,7 +87,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('kelas/{kelas}/jadwal/{schedule}', [\App\Http\Controllers\Admin\ClassController::class, 'removeSchedule'])->name('kelas.removeSchedule');
 
     // Pendaftaran
-    Route::resource('pendaftaran', \App\Http\Controllers\Admin\EnrollmentController::class)->only(['index', 'show', 'update']);
+    Route::resource('pendaftaran', \App\Http\Controllers\Admin\EnrollmentController::class)->only(['index', 'show', 'update', 'destroy']);
     Route::patch('pendaftaran/{pendaftaran}/terima', [\App\Http\Controllers\Admin\EnrollmentController::class, 'accept'])->name('pendaftaran.accept');
     Route::patch('pendaftaran/{pendaftaran}/tolak', [\App\Http\Controllers\Admin\EnrollmentController::class, 'reject'])->name('pendaftaran.reject');
 
@@ -95,7 +95,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::resource('mata-pelajaran', \App\Http\Controllers\Admin\SubjectController::class);
     Route::get('materi/{materi}/lampiran', [\App\Http\Controllers\Admin\LessonController::class, 'downloadAttachment'])->name('materi.download');
     Route::resource('materi', \App\Http\Controllers\Admin\LessonController::class);
-    Route::resource('kosakata', \App\Http\Controllers\Admin\VocabularyController::class);
+    Route::resource('kanji', \App\Http\Controllers\Manage\KanjiController::class)->except(['show']);
+    Route::resource('kana', \App\Http\Controllers\Manage\KanaController::class)->except(['show']);
+    Route::resource('kosakata', \App\Http\Controllers\Admin\VocabularyController::class)->parameters(['kosakata' => 'kotoba']);
     Route::get('bank-soal/template/{format}', [\App\Http\Controllers\Admin\QuestionController::class, 'downloadTemplate'])->name('bank-soal.template');
     Route::post('bank-soal/import', [\App\Http\Controllers\Admin\QuestionController::class, 'import'])->name('bank-soal.import');
     Route::resource('bank-soal', \App\Http\Controllers\Admin\QuestionController::class);
@@ -149,9 +151,12 @@ Route::prefix('pengajar')->name('instructor.')->middleware(['auth', 'instructor'
     Route::get('/absensi/{kelas}', [\App\Http\Controllers\Instructor\AttendanceController::class, 'index'])->name('absensi.index');
     Route::post('/absensi/{kelas}', [\App\Http\Controllers\Instructor\AttendanceController::class, 'store'])->name('absensi.store');
 
-    // Materi
+    // Materi & Modul Bahasa Jepang
     Route::get('/materi/{materi}/lampiran', [\App\Http\Controllers\Instructor\LessonController::class, 'downloadAttachment'])->name('materi.download');
     Route::resource('materi', \App\Http\Controllers\Instructor\LessonController::class);
+    Route::resource('kanji', \App\Http\Controllers\Manage\KanjiController::class)->except(['show']);
+    Route::resource('kana', \App\Http\Controllers\Manage\KanaController::class)->except(['show']);
+    Route::resource('kotoba', \App\Http\Controllers\Admin\VocabularyController::class)->parameters(['kotoba' => 'kotoba'])->except(['show']);
 
     // Tugas
     Route::resource('tugas', \App\Http\Controllers\Instructor\AssignmentController::class);
@@ -207,7 +212,9 @@ Route::prefix('siswa')->name('student.')->middleware(['auth', 'student', 'enroll
 
         // Modul Bahasa Jepang
         Route::get('/hiragana-katakana', [\App\Http\Controllers\Student\JapaneseController::class, 'hiraganaKatakana'])->name('hiragana-katakana');
+        Route::get('/hiragana-katakana/flashcard', [\App\Http\Controllers\Student\JapaneseController::class, 'hiraganaKatakanaFlashcard'])->name('hiragana-katakana.flashcard');
         Route::get('/kanji', [\App\Http\Controllers\Student\JapaneseController::class, 'kanji'])->name('kanji');
+        Route::get('/kanji/flashcard', [\App\Http\Controllers\Student\JapaneseController::class, 'kanjiFlashcard'])->name('kanji.flashcard');
         Route::get('/kosakata', [\App\Http\Controllers\Student\VocabularyController::class, 'index'])->name('kosakata.index');
         Route::get('/kosakata/flashcard', [\App\Http\Controllers\Student\VocabularyController::class, 'flashcard'])->name('kosakata.flashcard');
 

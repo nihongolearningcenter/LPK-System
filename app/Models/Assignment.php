@@ -12,12 +12,14 @@ class Assignment extends Model
     protected $fillable = [
         'class_id',
         'subject_id',
+        'lesson_id',
         'created_by',
         'title',
         'description',
         'file_attachment',
         'due_date',
         'max_score',
+        'passing_grade',
         'allow_late_submission',
         'is_published',
     ];
@@ -25,6 +27,7 @@ class Assignment extends Model
     protected $casts = [
         'due_date'              => 'datetime',
         'max_score'             => 'decimal:2',
+        'passing_grade'         => 'decimal:2',
         'allow_late_submission' => 'boolean',
         'is_published'          => 'boolean',
     ];
@@ -37,6 +40,11 @@ class Assignment extends Model
     public function subject()
     {
         return $this->belongsTo(Subject::class);
+    }
+
+    public function lesson()
+    {
+        return $this->belongsTo(Lesson::class);
     }
 
     public function author()

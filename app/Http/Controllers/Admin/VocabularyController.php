@@ -3,12 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Manage\ResolvesPanelContext;
 use App\Models\Vocabulary;
 use App\Models\Subject;
 use Illuminate\Http\Request;
 
 class VocabularyController extends Controller
 {
+    use ResolvesPanelContext;
+
+    private const CATEGORIES = ['Salam', 'Angka', 'Waktu', 'Warna', 'Makanan', 'Keluarga', 'Tempat', 'Pekerjaan', 'Sifat', 'Kata Kerja'];
+
+    private function kotobaViewContext(): array
+    {
+        $ctx = $this->panelContext();
+        $ctx['kotobaRouteBase'] = $ctx['isAdmin'] ? 'admin.kosakata' : 'instructor.kotoba';
+        $ctx['categories'] = self::CATEGORIES;
+        return $ctx;
+    }
+
     public function index(Request $request)
     {
         $query = Vocabulary::with('subject')->latest();
@@ -31,21 +44,20 @@ class VocabularyController extends Controller
         }
 
         $vocabularies = $query->paginate(20)->withQueryString();
-        $categories = ['Salam', 'Angka', 'Waktu', 'Warna', 'Makanan', 'Keluarga', 'Tempat', 'Pekerjaan', 'Sifat', 'Kata Kerja'];
 
-        return view('admin.kosakata.index', compact('vocabularies', 'categories'));
+        return view('admin.kosakata.index', array_merge($this->kotobaViewContext(), compact('vocabularies')));
     }
 
     public function create()
     {
         $subjects = Subject::where('is_active', true)->get();
-        $categories = ['Salam', 'Angka', 'Waktu', 'Warna', 'Makanan', 'Keluarga', 'Tempat', 'Pekerjaan', 'Sifat', 'Kata Kerja'];
 
-        return view('admin.kosakata.create', compact('subjects', 'categories'));
+        return view('admin.kosakata.create', array_merge($this->kotobaViewContext(), compact('subjects')));
     }
 
     public function store(Request $request)
     {
+        $ctx = $this->kotobaViewContext();
         $validated = $request->validate([
             'subject_id'          => 'nullable|exists:subjects,id',
             'japanese'            => 'required|string|max:255',
@@ -63,23 +75,22 @@ class VocabularyController extends Controller
 
         Vocabulary::create($validated);
 
-        return redirect()->route('admin.kosakata.index')->with('success', 'Kosakata baru berhasil ditambahkan!');
+        return redirect()->route($ctx['kotobaRouteBase'] . '.index')->with('success', 'Kotoba 言葉 baru berhasil ditambahkan!');
     }
 
-    public function edit(Vocabulary $kosakatum)
+    public function edit(Vocabulary $kotoba)
     {
         $subjects = Subject::where('is_active', true)->get();
-        $categories = ['Salam', 'Angka', 'Waktu', 'Warna', 'Makanan', 'Keluarga', 'Tempat', 'Pekerjaan', 'Sifat', 'Kata Kerja'];
 
-        return view('admin.kosakata.edit', [
-            'vocab'      => $kosakatum,
-            'subjects'   => $subjects,
-            'categories' => $categories,
-        ]);
+        return view('admin.kosakata.edit', array_merge($this->kotobaViewContext(), [
+            'vocab'    => $kotoba,
+            'subjects' => $subjects,
+        ]));
     }
 
-    public function update(Request $request, Vocabulary $kosakatum)
+    public function update(Request $request, Vocabulary $kotoba)
     {
+        $ctx = $this->kotobaViewContext();
         $validated = $request->validate([
             'subject_id'          => 'nullable|exists:subjects,id',
             'japanese'            => 'required|string|max:255',
@@ -93,14 +104,15 @@ class VocabularyController extends Controller
             'example_sentence_id' => 'nullable|string',
         ]);
 
-        $kosakatum->update($validated);
+        $kotoba->update($validated);
 
-        return redirect()->route('admin.kosakata.index')->with('success', 'Kosakata berhasil diperbarui!');
+        return redirect()->route($ctx['kotobaRouteBase'] . '.index')->with('success', 'Kotoba 言葉 berhasil diperbarui!');
     }
 
-    public function destroy(Vocabulary $kosakatum)
+    public function destroy(Vocabulary $kotoba)
     {
-        $kosakatum->delete();
-        return redirect()->route('admin.kosakata.index')->with('success', 'Kosakata berhasil dihapus.');
+        $ctx = $this->kotobaViewContext();
+        $kotoba->delete();
+        return redirect()->route($ctx['kotobaRouteBase'] . '.index')->with('success', 'Kotoba 言葉 berhasil dihapus.');
     }
 }

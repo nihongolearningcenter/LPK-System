@@ -91,6 +91,13 @@
                                     </button>
                                 </form>
                                 @endif
+                                <form method="POST" action="{{ route('admin.pendaftaran.destroy', $enrollment) }}"
+                                      onsubmit="return confirm('Hapus data pendaftaran siswa {{ addslashes($enrollment->full_name) }}?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 transition">
+                                        🗑️ Hapus
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>

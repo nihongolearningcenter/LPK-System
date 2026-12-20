@@ -8,7 +8,9 @@ use App\Models\User;
 use App\Models\Program;
 use App\Models\StudentProfile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class EnrollmentController extends Controller
@@ -131,5 +133,36 @@ class EnrollmentController extends Controller
         ]);
 
         return redirect()->route('admin.pendaftaran.show', $pendaftaran)->with('success', 'Pendaftaran telah ditolak.');
+    }
+
+    public function destroy(Enrollment $pendaftaran)
+    {
+        DB::transaction(function () use ($pendaftaran) {
+            if ($pendaftaran->photo && Storage::disk('public')->exists($pendaftaran->photo)) {
+                Storage::disk('public')->delete($pendaftaran->photo);
+            }
+            if ($pendaftaran->document_ijazah && Storage::disk('public')->exists($pendaftaran->document_ijazah)) {
+                Storage::disk('public')->delete($pendaftaran->document_ijazah);
+            }
+
+            $pendaftaran->payments()->where('status', 'unpaid')->delete();
+
+            $linkedUser = $pendaftaran->user;
+            $pendaftaran->delete();
+
+            if (
+                $linkedUser &&
+                $linkedUser->isStudent() &&
+                ! $linkedUser->is_active &&
+                $linkedUser->enrollments()->doesntExist() &&
+                $linkedUser->payments()->where('status', '!=', 'unpaid')->doesntExist() &&
+                $linkedUser->classes()->doesntExist()
+            ) {
+                $linkedUser->delete();
+            }
+        });
+
+        return redirect()->route('admin.pendaftaran.index')
+                         ->with('success', 'Data pendaftaran siswa berhasil dihapus.');
     }
 }

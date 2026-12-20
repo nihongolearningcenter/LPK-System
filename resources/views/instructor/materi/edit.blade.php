@@ -62,8 +62,8 @@
                     </div>
                 </div>
 
-                {{-- Tipe & Durasi --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {{-- Tipe, Urutan, Passing Grade & Durasi --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
                             Tipe Konten <span class="text-red-500">*</span>
@@ -78,9 +78,25 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
-                            Estimasi Waktu Belajar (Menit)
+                            Durasi (Menit)
                         </label>
                         <input type="number" name="duration_minutes" value="{{ old('duration_minutes', $lesson->duration_minutes) }}" min="1"
+                               class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
+                            Urutan Bab
+                        </label>
+                        <input type="number" name="sort_order" value="{{ old('sort_order', $lesson->sort_order ?? 0) }}" min="0"
+                               class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
+                            Passing Grade (0-100)
+                        </label>
+                        <input type="number" name="passing_grade" value="{{ old('passing_grade', $lesson->passing_grade) }}" min="0" max="100" placeholder="Misal: 75"
                                class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
                     </div>
                 </div>
@@ -128,8 +144,14 @@
                            class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
                 </div>
 
-                {{-- Status Terbit --}}
-                <div>
+                {{-- Status Terbit & Kunci --}}
+                <div class="space-y-3">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" name="is_locked" value="1" {{ old('is_locked', $lesson->is_locked) ? 'checked' : '' }}
+                               class="rounded text-amber-600 focus:ring-amber-400 w-4 h-4">
+                        <span class="text-sm text-gray-700 font-medium">🔒 Kunci materi ini — baru terbuka setelah siswa memenuhi passing grade materi sebelumnya</span>
+                    </label>
+
                     <label class="flex items-center gap-3 cursor-pointer">
                         <input type="checkbox" name="is_published" value="1" {{ old('is_published', $lesson->is_published) ? 'checked' : '' }}
                                class="rounded text-red-600 focus:ring-red-400 w-4 h-4">

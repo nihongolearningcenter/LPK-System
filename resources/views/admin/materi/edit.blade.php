@@ -55,7 +55,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Perkiraan Durasi (Menit)</label>
                         <input type="number" name="duration_minutes" value="{{ old('duration_minutes', $lesson->duration_minutes) }}" min="1"
@@ -63,10 +63,23 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">URL Video Pembelajaran</label>
-                        <input type="url" name="video_url" value="{{ old('video_url', $lesson->video_url) }}"
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Urutan Bab</label>
+                        <input type="number" name="sort_order" value="{{ old('sort_order', $lesson->sort_order ?? 0) }}" min="0"
                                class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-400">
                     </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Passing Grade Tugas (0-100)</label>
+                        <input type="number" name="passing_grade" value="{{ old('passing_grade', $lesson->passing_grade) }}" min="0" max="100" placeholder="Misal: 75"
+                               class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-400">
+                        <p class="text-[11px] text-gray-400 mt-1">Syarat nilai tugas untuk membuka materi berikutnya.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">URL Video Pembelajaran</label>
+                    <input type="url" name="video_url" value="{{ old('video_url', $lesson->video_url) }}"
+                           class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-400">
                 </div>
 
                 <div>
@@ -93,10 +106,18 @@
                               class="w-full text-sm border border-gray-200 rounded-2xl p-4 focus:outline-none focus:border-red-400">{{ old('content', $lesson->content) }}</textarea>
                 </div>
 
-                <div class="flex items-center gap-3 pt-2">
-                    <input type="checkbox" id="is_published" name="is_published" value="1" {{ old('is_published', $lesson->is_published) ? 'checked' : '' }}
-                           class="w-4 h-4 text-red-600 rounded border-gray-300 focus:ring-red-500">
-                    <label for="is_published" class="text-sm font-medium text-gray-700">Publikasikan materi ini untuk siswa</label>
+                <div class="space-y-3 pt-2">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" name="is_locked" value="1" {{ old('is_locked', $lesson->is_locked) ? 'checked' : '' }}
+                               class="w-4 h-4 text-amber-600 rounded border-gray-300 focus:ring-amber-500">
+                        <span class="text-sm font-medium text-gray-700">🔒 Kunci materi ini — siswa harus memenuhi passing grade materi sebelumnya agar terbuka</span>
+                    </label>
+
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" id="is_published" name="is_published" value="1" {{ old('is_published', $lesson->is_published) ? 'checked' : '' }}
+                               class="w-4 h-4 text-red-600 rounded border-gray-300 focus:ring-red-500">
+                        <label for="is_published" class="text-sm font-medium text-gray-700">Publikasikan materi ini untuk siswa</label>
+                    </div>
                 </div>
             </div>
 

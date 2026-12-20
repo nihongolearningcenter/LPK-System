@@ -10,16 +10,15 @@ $menu = [
 
 if ($canAccessLearning) {
     $menu = array_merge($menu, [
-        ['icon' => '🗓️', 'label' => 'Jadwal Belajar',   'route' => 'student.jadwal'],
-        ['icon' => '📖', 'label' => 'Materi',            'route' => 'student.materi.index'],
-        ['icon' => '🔤', 'label' => 'Hiragana & Katakana','route' => 'student.hiragana-katakana'],
-        ['icon' => '🈳', 'label' => 'Kanji',             'route' => 'student.kanji'],
-        ['icon' => '📝', 'label' => 'Kosakata',          'route' => 'student.kosakata.index'],
-        ['icon' => '🎯', 'label' => 'Latihan JLPT',      'route' => 'student.jlpt.index'],
-        ['icon' => '📋', 'label' => 'Ujian Online',      'route' => 'student.ujian.index'],
-        ['icon' => '📌', 'label' => 'Tugas Saya',        'route' => 'student.tugas.index'],
-        ['icon' => '📊', 'label' => 'Hasil Belajar',     'route' => 'student.hasil.index'],
-        ['icon' => '📈', 'label' => 'Progres',           'route' => 'student.progres'],
+        ['icon' => '🗓️', 'label' => 'Jadwal Belajar',   'route' => 'student.jadwal',            'match' => 'student.jadwal*'],
+        ['icon' => '📖', 'label' => 'Materi & Tugas',   'route' => 'student.materi.index',      'match' => ['student.materi.*', 'student.tugas.*']],
+        ['icon' => '🔤', 'label' => 'Hiragana & Katakana 【ひらがな、カタカナ】', 'route' => 'student.hiragana-katakana', 'match' => 'student.hiragana-katakana*'],
+        ['icon' => '🈳', 'label' => 'Kanji (漢字)',     'route' => 'student.kanji',             'match' => 'student.kanji*'],
+        ['icon' => '📝', 'label' => 'Kotoba 言葉',      'route' => 'student.kosakata.index',    'match' => 'student.kosakata.*'],
+        ['icon' => '🎯', 'label' => 'Latihan JLPT',     'route' => 'student.jlpt.index',        'match' => 'student.jlpt.*'],
+        ['icon' => '📋', 'label' => 'Ujian Online',     'route' => 'student.ujian.index',       'match' => 'student.ujian.*'],
+        ['icon' => '📊', 'label' => 'Hasil Belajar',    'route' => 'student.hasil.index',       'match' => 'student.hasil.*'],
+        ['icon' => '📈', 'label' => 'Progres',          'route' => 'student.progres',           'match' => 'student.progres*'],
     ]);
 }
 
@@ -61,11 +60,11 @@ $menu = array_merge($menu, [
             <a href="{{ route($item['route']) }}"
                @click="sidebarOpen = false"
                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
-                      {{ request()->routeIs($item['route'])
+                      {{ request()->routeIs($item['match'] ?? $item['route'])
                          ? 'bg-red-50 text-red-600 font-semibold'
                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-                <span class="text-base">{{ $item['icon'] }}</span>
-                <span>{{ $item['label'] }}</span>
+                <span class="text-base flex-shrink-0">{{ $item['icon'] }}</span>
+                <span class="leading-snug">{{ $item['label'] }}</span>
             </a>
         @endforeach
     </nav>
