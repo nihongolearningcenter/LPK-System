@@ -102,14 +102,25 @@
                     </div>
                 </div>
 
-                {{-- Video URL --}}
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
-                        Tautan Video YouTube (Opsional)
-                    </label>
-                    <input type="url" name="video_url" value="{{ old('video_url') }}"
-                           placeholder="https://www.youtube.com/watch?v=..."
-                           class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
+                {{-- Video URL & Link Meet --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
+                            Tautan Video YouTube (Opsional)
+                        </label>
+                        <input type="url" name="video_url" value="{{ old('video_url') }}"
+                               placeholder="https://www.youtube.com/watch?v=..."
+                               class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
+                            Link Meet / Kelas Live (Google Meet / Zoom)
+                        </label>
+                        <input type="url" name="meeting_link" value="{{ old('meeting_link') }}"
+                               placeholder="https://meet.google.com/..."
+                               class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:border-red-400 focus:outline-none">
+                    </div>
                 </div>
 
                 {{-- Deskripsi Singkat --}}

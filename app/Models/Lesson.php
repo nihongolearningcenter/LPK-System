@@ -19,6 +19,7 @@ class Lesson extends Model
         'description',
         'content',
         'video_url',
+        'meeting_link',
         'file_attachment',
         'audio_file',
         'type',

@@ -82,6 +82,11 @@
                                         @if($lesson->duration_minutes)
                                         <span class="text-gray-400">⏱️ {{ $lesson->duration_minutes }} menit</span>
                                         @endif
+                                        @if($lesson->meeting_link)
+                                        <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">
+                                            🎥 Ada Link Meet
+                                        </span>
+                                        @endif
                                         @if($tasks->isNotEmpty())
                                         <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">
                                             📌 {{ $tasks->count() }} Tugas • Target ≥ {{ $reqFormatted }}

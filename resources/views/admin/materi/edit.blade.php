@@ -76,10 +76,18 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">URL Video Pembelajaran</label>
-                    <input type="url" name="video_url" value="{{ old('video_url', $lesson->video_url) }}"
-                           class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-400">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">URL Video Pembelajaran</label>
+                        <input type="url" name="video_url" value="{{ old('video_url', $lesson->video_url) }}"
+                               class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Link Meet / Kelas Live (Google Meet / Zoom)</label>
+                        <input type="url" name="meeting_link" value="{{ old('meeting_link', $lesson->meeting_link) }}" placeholder="https://meet.google.com/..."
+                               class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-400">
+                    </div>
                 </div>
 
                 <div>

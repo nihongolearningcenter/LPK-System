@@ -50,6 +50,7 @@ class LessonController extends Controller
             'description'      => 'nullable|string',
             'content'          => 'nullable|string',
             'video_url'        => 'nullable|url',
+            'meeting_link'     => 'nullable|url|max:500',
             'file_attachment'  => 'nullable|file|max:20480', // Max 20MB
             'type'             => 'required|in:text,video,audio,mixed',
             'duration_minutes' => 'nullable|integer|min:1',
@@ -104,6 +105,7 @@ class LessonController extends Controller
             'description'      => 'nullable|string',
             'content'          => 'nullable|string',
             'video_url'        => 'nullable|url',
+            'meeting_link'     => 'nullable|url|max:500',
             'file_attachment'  => 'nullable|file|max:20480',
             'type'             => 'required|in:text,video,audio,mixed',
             'duration_minutes' => 'nullable|integer|min:1',

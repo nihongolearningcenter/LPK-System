@@ -25,6 +25,22 @@
 
     {{-- Content --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-6">
+        @if($lesson->meeting_link)
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-2xl flex-shrink-0">🎥</span>
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-blue-950">Link Meet / Kelas Live</div>
+                        <div class="text-xs text-blue-700 truncate">{{ $lesson->meeting_link }}</div>
+                    </div>
+                </div>
+                <a href="{{ $lesson->meeting_link }}" target="_blank" rel="noopener noreferrer"
+                   class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition flex-shrink-0">
+                    Buka Ruang Meet ↗
+                </a>
+            </div>
+        @endif
+
         @if($lesson->video_url)
             <div class="space-y-2.5">
                 @if($lesson->embed_video_url)

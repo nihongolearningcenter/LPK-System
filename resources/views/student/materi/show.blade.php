@@ -33,6 +33,25 @@
             <p class="text-sm text-gray-500 leading-relaxed">{{ $lesson->description }}</p>
             @endif
 
+            {{-- Link Meet / Kelas Live --}}
+            @if($lesson->meeting_link)
+            <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl flex-shrink-0">
+                        🎥
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-blue-950">Sesi Live / Meeting Kelas</div>
+                        <div class="text-xs text-blue-700 truncate">Klik tombol di samping untuk bergabung ke kelas online bersama sensei</div>
+                    </div>
+                </div>
+                <a href="{{ $lesson->meeting_link }}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition flex-shrink-0">
+                    Gabung Link Meet ↗
+                </a>
+            </div>
+            @endif
+
             {{-- Video embed (Display Only) --}}
             @if($lesson->video_url)
             <div class="mt-6 space-y-2.5 select-none" oncontextmenu="return false;">

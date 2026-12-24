@@ -86,6 +86,9 @@
                                 @if($lesson->passing_grade !== null)
                                     <span class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">🎯 Passing Grade: {{ $lesson->passing_grade }}</span>
                                 @endif
+                                @if($lesson->meeting_link)
+                                    <a href="{{ $lesson->meeting_link }}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold hover:underline">🎥 Link Meet ↗</a>
+                                @endif
                                 @if($lesson->is_locked)
                                     <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold">🔒 Terkunci</span>
                                 @endif

@@ -1411,4 +1411,40 @@ class LpkSystemTest extends TestCase
         $this->get('/storage/' . $lessonPath)->assertStatus(403);
         $this->get('/storage/' . $taskPath)->assertStatus(403);
     }
+
+    public function test_admin_and_instructor_can_add_meeting_link_on_lessons_and_student_can_join(): void
+    {
+        $meetUrl = 'https://meet.google.com/abc-defg-hij';
+
+        $this->actingAs($this->instructor)->post(route('instructor.materi.store'), [
+            'subject_id'   => $this->subject->id,
+            'class_id'     => $this->classRoom->id,
+            'title'        => 'Bab Kaiwa Live',
+            'type'         => 'video',
+            'meeting_link' => $meetUrl,
+            'is_published' => 1,
+        ])->assertRedirect(route('instructor.materi.index'));
+
+        $lesson = \App\Models\Lesson::where('title', 'Bab Kaiwa Live')->firstOrFail();
+        $this->assertSame($meetUrl, $lesson->meeting_link);
+
+        $updatedMeetUrl = 'https://meet.google.com/xyz-uvwx-rst';
+        $this->actingAs($this->admin)->put(route('admin.materi.update', $lesson), [
+            'subject_id'   => $this->subject->id,
+            'class_id'     => $this->classRoom->id,
+            'title'        => 'Bab Kaiwa Live',
+            'type'         => 'video',
+            'meeting_link' => $updatedMeetUrl,
+            'is_published' => 1,
+        ])->assertRedirect(route('admin.materi.index'));
+
+        $this->actingAs($this->student)->get(route('student.materi.index'))
+            ->assertStatus(200)
+            ->assertSee('Ada Link Meet');
+
+        $this->actingAs($this->student)->get(route('student.materi.show', $lesson))
+            ->assertStatus(200)
+            ->assertSee('Gabung Link Meet')
+            ->assertSee($updatedMeetUrl, false);
+    }
 }

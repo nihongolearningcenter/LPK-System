@@ -88,6 +88,9 @@
                     @if($lesson->passing_grade !== null)
                     <div>🎯 Passing Grade: <strong class="text-emerald-700">{{ $lesson->passing_grade }}</strong></div>
                     @endif
+                    @if($lesson->meeting_link)
+                    <div>🎥 Meet: <a href="{{ $lesson->meeting_link }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline">Buka Link Meet ↗</a></div>
+                    @endif
                     @if($lesson->is_locked)
                     <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold mt-1">
                         🔒 Terkunci (Butuh Lulus Materi Sebelumnya)
