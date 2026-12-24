@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClassRoom;
+use App\Models\Lesson;
 use App\Models\Program;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class ClassController extends Controller
 {
@@ -63,12 +65,41 @@ class ClassController extends Controller
 
     public function show(ClassRoom $kelas)
     {
-        $kelas->load(['program', 'instructor', 'schedules', 'classStudents.student.studentProfile']);
+        $relations = ['program', 'instructor', 'schedules', 'classStudents.student.studentProfile'];
+        if (Schema::hasTable('class_lesson')) {
+            $relations[] = 'attachedLessons.subject';
+            $relations[] = 'attachedLessons.author';
+        }
+        $kelas->load($relations);
+
         $allStudents = User::where('role', 'student')->where('is_active', true)->get();
 
+        $directLessons = Lesson::with(['subject', 'author'])
+            ->where('class_id', $kelas->id)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $attachedLessons = Schema::hasTable('class_lesson') ? $kelas->attachedLessons : collect();
+
+        $classLessons = $directLessons->merge($attachedLessons)
+            ->unique('id')
+            ->sortBy(fn ($l) => sprintf('%06d-%06d', $l->sort_order ?? 0, $l->id))
+            ->values();
+
+        $existingLessonIds = $classLessons->pluck('id');
+        $availableLessons = Lesson::with(['subject', 'author', 'classRoom'])
+            ->whereNotIn('id', $existingLessonIds)
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get();
+
         return view('admin.kelas.show', [
-            'class'       => $kelas,
-            'allStudents' => $allStudents,
+            'class'            => $kelas,
+            'allStudents'      => $allStudents,
+            'classLessons'     => $classLessons,
+            'availableLessons' => $availableLessons,
+            'attachedIds'      => $attachedLessons->pluck('id')->all(),
         ]);
     }
 
@@ -149,5 +180,35 @@ class ClassController extends Controller
     {
         $schedule->delete();
         return redirect()->back()->with('success', 'Jadwal sesi kelas berhasil dihapus.');
+    }
+
+    public function addLesson(Request $request, ClassRoom $kelas)
+    {
+        $validated = $request->validate([
+            'lesson_id'    => 'nullable|exists:lessons,id',
+            'lesson_ids'   => 'nullable|array',
+            'lesson_ids.*' => 'exists:lessons,id',
+        ]);
+
+        $ids = collect($validated['lesson_ids'] ?? []);
+        if (!empty($validated['lesson_id'])) {
+            $ids->push((int) $validated['lesson_id']);
+        }
+
+        $ids = $ids->map(fn ($id) => (int) $id)->unique()->values();
+        if ($ids->isEmpty()) {
+            return redirect()->back()->with('error', 'Pilih minimal satu materi dari daftar yang tersedia.');
+        }
+
+        $kelas->attachedLessons()->syncWithoutDetaching($ids->all());
+
+        return redirect()->back()->with('success', $ids->count() . ' materi berhasil ditambahkan ke kelas ' . $kelas->name . '!');
+    }
+
+    public function removeLesson(ClassRoom $kelas, Lesson $lesson)
+    {
+        $kelas->attachedLessons()->detach($lesson->id);
+
+        return redirect()->back()->with('success', 'Materi "' . $lesson->title . '" berhasil dilepaskan dari kelas.');
     }
 }

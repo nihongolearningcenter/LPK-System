@@ -8,6 +8,7 @@ use App\Models\Lesson;
 use App\Models\Subject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -18,10 +19,17 @@ class LessonController extends Controller
         $user = Auth::user();
         $classIds = ClassRoom::where('instructor_id', $user->id)->pluck('id');
 
+        $hasClassLessonPivot = Schema::hasTable('class_lesson');
+
         $query = Lesson::with(['subject', 'classRoom.program'])
-            ->where(function ($q) use ($user, $classIds) {
+            ->where(function ($q) use ($user, $classIds, $hasClassLessonPivot) {
                 $q->where('created_by', $user->id)
                   ->orWhereIn('class_id', $classIds);
+                if ($hasClassLessonPivot) {
+                    $q->orWhereHas('classes', function ($cq) use ($classIds) {
+                        $cq->whereIn('classes.id', $classIds);
+                    });
+                }
             })
             ->latest();
 

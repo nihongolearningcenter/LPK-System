@@ -55,6 +55,12 @@ class ClassRoom extends Model
         return $this->hasMany(Lesson::class, 'class_id');
     }
 
+    public function attachedLessons()
+    {
+        return $this->belongsToMany(Lesson::class, 'class_lesson', 'class_id', 'lesson_id')
+                    ->withTimestamps();
+    }
+
     public function assignments()
     {
         return $this->hasMany(Assignment::class, 'class_id');

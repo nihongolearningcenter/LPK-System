@@ -20,7 +20,7 @@
     </div>
 
     {{-- Main Grid --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" x-data="{ showAddStudentModal: false, showAddScheduleModal: false }">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" x-data="{ showAddStudentModal: false, showAddScheduleModal: false, showAddLessonModal: false, lessonSearch: '' }">
 
         {{-- Left 2 Cols: Enrolled Students & Schedules --}}
         <div class="lg:col-span-2 space-y-6">
@@ -149,6 +149,142 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            {{-- 3. Materi Pembelajaran Kelas --}}
+            <div class="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-gray-100">
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900">📖 Materi Pembelajaran Kelas</h2>
+                        <p class="text-xs text-gray-400">Tambahkan materi dari daftar materi yang sudah ada ke kelas {{ $class->name }}</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" @click="showAddLessonModal = true"
+                                class="px-4 py-2 rounded-xl text-xs font-bold text-white transition hover:opacity-90 shadow-sm"
+                                style="background: linear-gradient(135deg, #e63946, #c1121f);">
+                            + Tambah dari Daftar Materi
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-gray-50 text-left text-xs text-gray-400 uppercase tracking-wider">
+                                <th class="px-4 py-3">Materi</th>
+                                <th class="px-4 py-3">Mapel / Pengunggah</th>
+                                <th class="px-4 py-3 text-center">Status</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            @forelse($classLessons ?? [] as $lesson)
+                            @php
+                                $isAttached = in_array($lesson->id, $attachedIds ?? [], true);
+                            @endphp
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-4 py-3">
+                                    <div class="font-bold text-gray-900">{{ $lesson->title }}</div>
+                                    <div class="text-[11px] text-gray-400 flex flex-wrap gap-2 mt-0.5">
+                                        <span>Urutan #{{ $lesson->sort_order ?? 0 }}</span>
+                                        <span>• {{ ucfirst($lesson->type) }}</span>
+                                        @if($lesson->passing_grade !== null)
+                                            <span class="text-emerald-700 font-semibold">• PG: {{ $lesson->passing_grade }}</span>
+                                        @endif
+                                        @if($lesson->meeting_link)
+                                            <span class="text-blue-600 font-semibold">• Link Meet</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 text-xs">
+                                    <div class="font-medium text-gray-700">{{ $lesson->subject?->name ?? '-' }}</div>
+                                    <div class="text-[11px] text-gray-400">👤 {{ $lesson->author?->name ?? 'Admin/Sistem' }}</div>
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $lesson->is_published ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
+                                        {{ $lesson->is_published ? 'Publik' : 'Draf' }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                    <a href="{{ route('admin.materi.edit', $lesson) }}" class="text-xs text-gray-600 font-semibold hover:underline mr-3">
+                                        Edit
+                                    </a>
+                                    @if($isAttached)
+                                    <form method="POST" action="{{ route('admin.kelas.removeLesson', [$class, $lesson]) }}" class="inline"
+                                          onsubmit="return confirm('Lepaskan materi ini dari kelas {{ $class->name }}?')">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="text-xs text-red-600 font-semibold hover:underline">
+                                            Lepaskan
+                                        </button>
+                                    </form>
+                                    @else
+                                    <span class="text-[11px] text-gray-400">Utama</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="4" class="px-4 py-8 text-center text-gray-400 text-xs">
+                                    Belum ada materi khusus untuk kelas ini. Klik tombol "+ Tambah dari Daftar Materi" untuk memilih materi yang sudah ada.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- Modal Add Existing Lessons --}}
+            <div x-show="showAddLessonModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                <div @click.away="showAddLessonModal = false" class="bg-white rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl max-h-[85vh] flex flex-col">
+                    <h3 class="text-lg font-bold text-gray-900 mb-1">Tambah Materi dari Daftar yang Ada</h3>
+                    <p class="text-xs text-gray-500 mb-4">Centang satu atau beberapa materi di bawah untuk ditautkan ke kelas <strong>{{ $class->name }}</strong>.</p>
+
+                    <input type="text" x-model="lessonSearch" placeholder="Cari judul materi atau nama pengunggah..."
+                           class="w-full text-sm border border-gray-200 rounded-xl px-4 py-2.5 mb-3 focus:outline-none focus:border-red-400">
+
+                    <form method="POST" action="{{ route('admin.kelas.addLesson', $class) }}" class="flex-1 flex flex-col min-h-0">
+                        @csrf
+                        <div class="flex-1 overflow-y-auto space-y-2 pr-1 mb-4 max-h-72 border border-gray-100 rounded-2xl p-2 bg-gray-50/50">
+                            @forelse($availableLessons ?? [] as $av)
+                            @php
+                                $searchKey = strtolower(trim($av->title . ' ' . ($av->subject?->name ?? '') . ' ' . ($av->author?->name ?? '')));
+                            @endphp
+                            <label x-show="lessonSearch.trim() === '' || @js($searchKey).includes(lessonSearch.toLowerCase())"
+                                   class="flex items-start gap-3 p-3 rounded-xl bg-white border border-gray-200 hover:border-red-300 cursor-pointer transition">
+                                <input type="checkbox" name="lesson_ids[]" value="{{ $av->id }}"
+                                       class="mt-1 rounded text-red-600 focus:ring-red-400 w-4 h-4">
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-sm font-bold text-gray-900 truncate">{{ $av->title }}</div>
+                                    <div class="text-[11px] text-gray-500 flex flex-wrap items-center gap-2 mt-0.5">
+                                        <span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700 font-semibold">{{ $av->subject?->name ?? 'Umum' }}</span>
+                                        <span>👤 {{ $av->author?->name ?? 'Sistem' }}</span>
+                                        <span>• {{ $av->classRoom ? 'Asal: ' . $av->classRoom->name : 'Materi Umum' }}</span>
+                                    </div>
+                                </div>
+                            </label>
+                            @empty
+                            <div class="text-center py-8 text-xs text-gray-400">
+                                Semua materi yang tersedia sudah masuk ke kelas ini, atau belum ada materi yang dibuat.
+                            </div>
+                            @endforelse
+                        </div>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                            <a href="{{ route('admin.materi.create') }}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                                + Buat Materi Baru
+                            </a>
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="showAddLessonModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-800">Batal</button>
+                                <button type="submit" class="px-5 py-2.5 text-xs font-bold text-white bg-red-600 rounded-xl hover:bg-red-700"
+                                        {{ ($availableLessons ?? collect())->isEmpty() ? 'disabled' : '' }}>
+                                    Tambahkan ke Kelas
+                                </button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
 

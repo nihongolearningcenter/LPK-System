@@ -57,6 +57,12 @@ class Lesson extends Model
         return $this->belongsTo(ClassRoom::class, 'class_id');
     }
 
+    public function classes()
+    {
+        return $this->belongsToMany(ClassRoom::class, 'class_lesson', 'lesson_id', 'class_id')
+                    ->withTimestamps();
+    }
+
     public function author()
     {
         return $this->belongsTo(User::class, 'created_by');

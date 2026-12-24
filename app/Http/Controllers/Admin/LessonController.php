@@ -6,14 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Models\Lesson;
 use App\Models\Subject;
 use App\Models\ClassRoom;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class LessonController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Lesson::with(['subject', 'classRoom', 'author'])->latest();
+        $with = ['subject', 'classRoom', 'author'];
+        if (Schema::hasTable('class_lesson')) {
+            $with[] = 'classes';
+        }
+        $query = Lesson::with($with)->latest();
 
         if ($request->filled('subject_id')) {
             $query->where('subject_id', $request->subject_id);
@@ -23,14 +29,21 @@ class LessonController extends Controller
             $query->where('type', $request->type);
         }
 
+        if ($request->filled('created_by')) {
+            $query->where('created_by', $request->created_by);
+        }
+
         if ($request->filled('search')) {
             $query->where('title', 'like', '%' . $request->search . '%');
         }
 
         $lessons = $query->paginate(12)->withQueryString();
         $subjects = Subject::where('is_active', true)->get();
+        $uploaders = User::whereIn('id', Lesson::whereNotNull('created_by')->select('created_by'))
+            ->orderBy('name')
+            ->get();
 
-        return view('admin.materi.index', compact('lessons', 'subjects'));
+        return view('admin.materi.index', compact('lessons', 'subjects', 'uploaders'));
     }
 
     public function create()

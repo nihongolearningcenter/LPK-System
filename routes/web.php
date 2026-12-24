@@ -85,6 +85,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('kelas/{kelas}/siswa/{student}', [\App\Http\Controllers\Admin\ClassController::class, 'removeStudent'])->name('kelas.removeStudent');
     Route::post('kelas/{kelas}/jadwal', [\App\Http\Controllers\Admin\ClassController::class, 'addSchedule'])->name('kelas.addSchedule');
     Route::delete('kelas/{kelas}/jadwal/{schedule}', [\App\Http\Controllers\Admin\ClassController::class, 'removeSchedule'])->name('kelas.removeSchedule');
+    Route::post('kelas/{kelas}/materi', [\App\Http\Controllers\Admin\ClassController::class, 'addLesson'])->name('kelas.addLesson');
+    Route::delete('kelas/{kelas}/materi/{lesson}', [\App\Http\Controllers\Admin\ClassController::class, 'removeLesson'])->name('kelas.removeLesson');
 
     // Pendaftaran
     Route::resource('pendaftaran', \App\Http\Controllers\Admin\EnrollmentController::class)->only(['index', 'show', 'update', 'destroy']);

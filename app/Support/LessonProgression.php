@@ -30,6 +30,7 @@ class LessonProgression
         $hasLessonSortOrder = Schema::hasColumn('lessons', 'sort_order');
         $hasAssignmentLessonId = Schema::hasColumn('assignments', 'lesson_id');
         $hasAssignmentQuestions = Schema::hasTable('assignment_questions');
+        $hasClassLessonPivot = Schema::hasTable('class_lesson');
 
         $withRelations = ['subject', 'author'];
         if ($hasAssignmentLessonId) {
@@ -42,9 +43,14 @@ class LessonProgression
 
         $lessonsQuery = Lesson::with($withRelations)
             ->where('is_published', true)
-            ->where(function ($q) use ($classIds) {
+            ->where(function ($q) use ($classIds, $hasClassLessonPivot) {
                 $q->whereIn('class_id', $classIds)
                   ->orWhereNull('class_id');
+                if ($hasClassLessonPivot) {
+                    $q->orWhereHas('classes', function ($cq) use ($classIds) {
+                        $cq->whereIn('classes.id', $classIds);
+                    });
+                }
             });
 
         if ($hasLessonSortOrder) {

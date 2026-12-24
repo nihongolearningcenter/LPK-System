@@ -1447,4 +1447,76 @@ class LpkSystemTest extends TestCase
             ->assertSee('Gabung Link Meet')
             ->assertSee($updatedMeetUrl, false);
     }
+
+    public function test_admin_can_attach_existing_lessons_to_class_and_filter_lessons_by_uploader(): void
+    {
+        $otherClass = ClassRoom::create([
+            'program_id'    => $this->program->id,
+            'instructor_id' => $this->instructor->id,
+            'name'          => 'Kelas Batch Lama',
+            'code'          => 'CLS-OLD',
+            'status'        => 'active',
+        ]);
+
+        $instructorLesson = \App\Models\Lesson::create([
+            'subject_id'   => $this->subject->id,
+            'class_id'     => $otherClass->id,
+            'created_by'   => $this->instructor->id,
+            'title'        => 'Materi Pengajar Dari Kelas Lain',
+            'type'         => 'text',
+            'is_published' => true,
+        ]);
+
+        $adminLesson = \App\Models\Lesson::create([
+            'subject_id'   => $this->subject->id,
+            'class_id'     => $this->classRoom->id,
+            'created_by'   => $this->admin->id,
+            'title'        => 'Materi Resmi Dari Admin',
+            'type'         => 'text',
+            'is_published' => true,
+        ]);
+
+        // 1. Admin filters /admin/materi by uploader (created_by)
+        $this->actingAs($this->admin)->get(route('admin.materi.index', ['created_by' => $this->instructor->id]))
+            ->assertStatus(200)
+            ->assertSee('Materi Pengajar Dari Kelas Lain')
+            ->assertSee($this->instructor->name)
+            ->assertDontSee('Materi Resmi Dari Admin');
+
+        $this->actingAs($this->admin)->get(route('admin.materi.index', ['created_by' => $this->admin->id]))
+            ->assertStatus(200)
+            ->assertSee('Materi Resmi Dari Admin')
+            ->assertDontSee('Materi Pengajar Dari Kelas Lain');
+
+        // 2. Before attaching to student's class, student cannot access other class's lesson
+        $this->actingAs($this->student)->get(route('student.materi.show', $instructorLesson))
+            ->assertStatus(403);
+
+        // 3. Admin views /admin/kelas/{id} and attaches existing lesson from dropdown/modal
+        $this->actingAs($this->admin)->get(route('admin.kelas.show', $this->classRoom))
+            ->assertStatus(200)
+            ->assertSee('Materi Pembelajaran Kelas')
+            ->assertSee('Materi Pengajar Dari Kelas Lain');
+
+        $this->actingAs($this->admin)->post(route('admin.kelas.addLesson', $this->classRoom), [
+            'lesson_ids' => [$instructorLesson->id],
+        ])->assertRedirect();
+
+        // Now student in this class sees and can access the attached lesson
+        $this->actingAs($this->student)->get(route('student.materi.index'))
+            ->assertStatus(200)
+            ->assertSee('Materi Pengajar Dari Kelas Lain');
+
+        $this->actingAs($this->student)->get(route('student.materi.show', $instructorLesson))
+            ->assertStatus(200)
+            ->assertSee('Materi Pengajar Dari Kelas Lain');
+
+        // 4. Detach from class removes student's access without deleting master lesson
+        $this->actingAs($this->admin)->delete(route('admin.kelas.removeLesson', [$this->classRoom, $instructorLesson]))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('lessons', ['id' => $instructorLesson->id]);
+        $this->actingAs($this->student)->get(route('student.materi.show', $instructorLesson))
+            ->assertStatus(403);
+    }
 }

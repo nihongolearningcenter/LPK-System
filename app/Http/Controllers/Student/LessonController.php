@@ -8,6 +8,7 @@ use App\Support\DocumentDisplayHelper;
 use App\Support\LessonProgression;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class LessonController extends Controller
 {
@@ -62,8 +63,11 @@ class LessonController extends Controller
     private function authorizeStudentLesson(Lesson $lesson): void
     {
         $user = Auth::user();
+        $studentClassIds = $user->classes()->pluck('classes.id');
+
         $hasClassAccess = $lesson->class_id === null
-            || $user->classes()->where('classes.id', $lesson->class_id)->exists();
+            || $studentClassIds->contains($lesson->class_id)
+            || (Schema::hasTable('class_lesson') && $lesson->classes()->whereIn('classes.id', $studentClassIds)->exists());
 
         if (!$lesson->is_published || !$hasClassAccess) {
             abort(403, 'Anda tidak memiliki akses ke materi ini.');

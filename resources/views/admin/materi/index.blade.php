@@ -53,6 +53,14 @@
                 <option value="audio" {{ request('type') === 'audio' ? 'selected' : '' }}>Audio</option>
                 <option value="mixed" {{ request('type') === 'mixed' ? 'selected' : '' }}>Campuran</option>
             </select>
+            <select name="created_by" class="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-red-300">
+                <option value="">Semua Pengunggah</option>
+                @foreach($uploaders ?? [] as $u)
+                <option value="{{ $u->id }}" {{ (string) request('created_by') === (string) $u->id ? 'selected' : '' }}>
+                    {{ $u->name }} ({{ $u->role === 'admin' ? 'Admin' : ($u->role === 'instructor' ? 'Pengajar' : ucfirst($u->role)) }})
+                </option>
+                @endforeach
+            </select>
             <button type="submit" class="px-4 py-2 text-sm font-medium text-white rounded-lg" style="background:#e63946;">Filter</button>
             <a href="{{ route('admin.materi.index') }}" class="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">Reset</a>
         </form>
@@ -77,11 +85,25 @@
 
                 <div class="text-xs text-gray-400 space-y-1 mb-4">
                     <div>📑 Urutan Bab: <strong class="text-gray-700">#{{ $lesson->sort_order ?? 0 }}</strong></div>
+                    <div>
+                        👤 Pengunggah:
+                        <strong class="text-gray-700">{{ $lesson->author?->name ?? 'Sistem' }}</strong>
+                        @if($lesson->author)
+                            <span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-semibold">
+                                {{ $lesson->author->role === 'admin' ? 'Admin' : 'Pengajar' }}
+                            </span>
+                        @endif
+                    </div>
                     @if($lesson->duration_minutes)
                     <div>⏱️ Durasi: <strong class="text-gray-700">{{ $lesson->duration_minutes }} menit</strong></div>
                     @endif
-                    @if($lesson->classRoom)
-                    <div>🏫 Khusus Kelas: <strong class="text-gray-700">{{ $lesson->classRoom->name }}</strong></div>
+                    @if($lesson->classRoom || ($lesson->relationLoaded('classes') && $lesson->classes->isNotEmpty()))
+                        <div>
+                            🏫 Kelas:
+                            <strong class="text-gray-700">
+                                {{ collect([$lesson->classRoom?->name])->merge($lesson->relationLoaded('classes') ? $lesson->classes->pluck('name') : [])->filter()->unique()->implode(', ') }}
+                            </strong>
+                        </div>
                     @else
                     <div>🌐 Berlaku: <strong class="text-gray-700">Semua Kelas</strong></div>
                     @endif
