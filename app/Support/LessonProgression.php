@@ -112,9 +112,15 @@ class LessonProgression
             }
         }
 
-        $allTasks = Assignment::with(['classRoom', 'subject', 'lesson', 'submissions' => function ($q) use ($user) {
-            $q->where('student_id', $user->id);
-        }])
+        $allTasks = Assignment::with([
+            'classRoom',
+            'subject',
+            'lesson',
+            'submissions' => function ($q) use ($user) {
+                $q->where('student_id', $user->id);
+            },
+        ])
+            ->withCount('questions')
             ->where('is_published', true)
             ->whereIn('class_id', $classIds)
             ->orderByRaw('lesson_id IS NULL ASC')
@@ -122,22 +128,53 @@ class LessonProgression
             ->get();
 
         $taskStates = [];
-        foreach ($allTasks as $task) {
-            $lessonState = $task->lesson_id ? ($lessonStates[$task->lesson_id] ?? null) : null;
-            $isUnlocked = $lessonState ? (bool) $lessonState['is_unlocked'] : true;
-            $lockReason = $lessonState['lock_reason'] ?? null;
-            $requiredScore = (float) ($task->passing_grade ?? $task->lesson?->passing_grade ?? 70);
-            $sub = $submissions->get($task->id);
-            $score = ($sub && $sub->score !== null) ? (float) $sub->score : null;
-            $passed = $sub && $sub->status === 'graded' && $score !== null && $score >= $requiredScore;
+        foreach ($allTasks->groupBy('class_id') as $classTasks) {
+            $orderedTasks = $classTasks->values();
 
-            $taskStates[$task->id] = [
-                'is_unlocked'    => $isUnlocked,
-                'lock_reason'    => $lockReason,
-                'required_score' => $requiredScore,
-                'submission'     => $sub,
-                'is_passed'      => $passed,
-            ];
+            foreach ($orderedTasks as $tIdx => $task) {
+                $lessonState = $task->lesson_id ? ($lessonStates[$task->lesson_id] ?? null) : null;
+                $isUnlocked = $lessonState ? (bool) $lessonState['is_unlocked'] : true;
+                $lockReason = $lessonState['lock_reason'] ?? null;
+
+                if ($isUnlocked && $tIdx > 0 && $task->is_locked) {
+                    $prevTask = $orderedTasks[$tIdx - 1];
+                    $prevTaskState = $taskStates[$prevTask->id] ?? null;
+                    if ($prevTaskState && ! $prevTaskState['is_passed']) {
+                        $isUnlocked = false;
+                        $minPrev = self::formatScore($prevTaskState['required_score']);
+                        $lockReason = "Terkunci: Selesaikan \"{$prevTask->title}\" dengan nilai minimal {$minPrev} (Passing Grade) untuk membuka tugas ini.";
+                    }
+                }
+
+                $part1RequiredScore = (float) ($task->part1_passing_grade ?? $task->passing_grade ?? $task->lesson?->passing_grade ?? 70);
+                $requiredScore = (float) ($task->passing_grade ?? $task->part1_passing_grade ?? $task->lesson?->passing_grade ?? 70);
+                $sub = $submissions->get($task->id);
+                $hasPart1 = (int) ($task->questions_count ?? 0) > 0;
+                $part1Passed = $hasPart1 ? (bool) ($sub?->part1_passed ?? false) : true;
+                $part2Unlocked = $isUnlocked && $part1Passed;
+                $part2Submitted = (bool) ($sub && ($sub->part2_submitted_at || $sub->part2_photo || $sub->part2_recording || $sub->file_submission));
+
+                $score = ($sub && $sub->score !== null) ? (float) $sub->score : null;
+                $passed = $sub
+                    && $sub->status === 'graded'
+                    && $score !== null
+                    && $score >= $requiredScore
+                    && $part1Passed;
+
+                $taskStates[$task->id] = [
+                    'is_unlocked'          => $isUnlocked,
+                    'lock_reason'          => $lockReason,
+                    'required_score'       => $requiredScore,
+                    'part1_required_score' => $part1RequiredScore,
+                    'submission'           => $sub,
+                    'has_part1'            => $hasPart1,
+                    'part1_passed'         => $part1Passed,
+                    'part1_score'          => $sub?->part1_score !== null ? (float) $sub->part1_score : null,
+                    'part2_unlocked'       => $part2Unlocked,
+                    'part2_submitted'      => $part2Submitted,
+                    'is_passed'            => $passed,
+                ];
+            }
         }
 
         return [
@@ -169,12 +206,26 @@ class LessonProgression
     {
         $data = self::forStudent($user);
 
-        return $data['taskStates'][$assignment->id] ?? [
-            'is_unlocked'    => true,
-            'lock_reason'    => null,
-            'required_score' => (float) ($assignment->passing_grade ?? 70),
-            'submission'     => $data['submissions']->get($assignment->id),
-            'is_passed'      => false,
+        if (isset($data['taskStates'][$assignment->id])) {
+            return $data['taskStates'][$assignment->id];
+        }
+
+        $hasPart1 = $assignment->questions()->exists();
+        $sub = $data['submissions']->get($assignment->id);
+        $part1Passed = $hasPart1 ? (bool) ($sub?->part1_passed ?? false) : true;
+
+        return [
+            'is_unlocked'          => true,
+            'lock_reason'          => null,
+            'required_score'       => (float) ($assignment->passing_grade ?? $assignment->part1_passing_grade ?? 70),
+            'part1_required_score' => (float) ($assignment->part1_passing_grade ?? $assignment->passing_grade ?? 70),
+            'submission'           => $sub,
+            'has_part1'            => $hasPart1,
+            'part1_passed'         => $part1Passed,
+            'part1_score'          => $sub?->part1_score !== null ? (float) $sub->part1_score : null,
+            'part2_unlocked'       => $part1Passed,
+            'part2_submitted'      => (bool) ($sub && ($sub->part2_submitted_at || $sub->part2_photo || $sub->part2_recording || $sub->file_submission)),
+            'is_passed'            => false,
         ];
     }
 

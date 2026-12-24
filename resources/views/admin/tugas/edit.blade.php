@@ -133,6 +133,8 @@
                     </div>
                 </div>
 
+                @include('manage.tugas._part_fields', ['assignment' => $assignment])
+
                 {{-- Pengaturan Tambahan --}}
                 <div class="space-y-3 pt-2">
                     <label class="flex items-center gap-3 cursor-pointer">

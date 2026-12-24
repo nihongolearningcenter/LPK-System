@@ -43,6 +43,14 @@
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800">
                         🎯 Passing Grade: {{ $reqScore }}
                     </span>
+                    @if($tState['has_part1'] ?? false)
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ ($tState['part1_passed'] ?? false) ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700' }}">
+                            {{ ($tState['part1_passed'] ?? false) ? '✅ Part 1 PG Lulus' : '1️⃣ Part 1 PG' }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ ($tState['part2_unlocked'] ?? false) ? (($tState['part2_submitted'] ?? false) ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700') : 'bg-amber-100 text-amber-800' }}">
+                            {{ ! ($tState['part2_unlocked'] ?? false) ? '🔒 Part 2 Foto/Rekaman' : (($tState['part2_submitted'] ?? false) ? '✅ Part 2 Terkirim' : '2️⃣ Part 2 Terbuka') }}
+                        </span>
+                    @endif
                     @if(! $tState['is_unlocked'])
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-200 text-amber-900">
                             🔒 Terkunci

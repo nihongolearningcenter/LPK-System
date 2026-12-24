@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
+use App\Support\DocumentDisplayHelper;
 use App\Support\LessonProgression;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,8 +40,9 @@ class LessonController extends Controller
         $lesson->load(['subject', 'author']);
 
         return view('student.materi.show', [
-            'lesson'      => $lesson,
-            'lessonState' => $state,
+            'lesson'            => $lesson,
+            'lessonState'       => $state,
+            'attachmentDisplay' => DocumentDisplayHelper::describe($lesson->file_attachment),
         ]);
     }
 
@@ -53,11 +55,8 @@ class LessonController extends Controller
             abort(403, $state['lock_reason'] ?? 'Materi ini masih terkunci.');
         }
 
-        return $this->servePublicStorageFile(
-            $lesson->file_attachment,
-            $lesson->title,
-            $request->boolean('download')
-        );
+        // Materi siswa hanya ditampilkan inline (display-only) dan tidak dapat diunduh bebas
+        return $this->serveProtectedInlineFile($lesson->file_attachment, $lesson->title);
     }
 
     private function authorizeStudentLesson(Lesson $lesson): void

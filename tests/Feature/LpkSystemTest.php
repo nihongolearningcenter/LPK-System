@@ -1232,4 +1232,183 @@ class LpkSystemTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Evaluasi Bab 2');
     }
+
+    public function test_two_part_assignment_part1_mc_unlocks_part2_photo_and_recording(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        // Instructor creates assignment with Part 1 MC questions & Part 2 instruction
+        $this->actingAs($this->instructor)->post(route('instructor.tugas.store'), [
+            'class_id'            => $this->classRoom->id,
+            'subject_id'          => $this->subject->id,
+            'title'               => 'Tugas 2 Part Hiragana',
+            'description'         => 'Kerjakan pilihan ganda lalu unggah foto dan rekaman.',
+            'part2_instruction'   => 'Foto tulisan hiragana dan rekam suara membaca.',
+            'max_score'           => 100,
+            'passing_grade'       => 75,
+            'part1_passing_grade' => 75,
+            'is_locked'           => 0,
+            'is_published'        => 1,
+            'questions'           => [
+                [
+                    'question_text'  => 'Huruf hiragana untuk "a" adalah?',
+                    'option_a'       => 'あ',
+                    'option_b'       => 'い',
+                    'option_c'       => 'う',
+                    'option_d'       => 'え',
+                    'correct_option' => 'A',
+                ],
+                [
+                    'question_text'  => 'Huruf hiragana untuk "ka" adalah?',
+                    'option_a'       => 'さ',
+                    'option_b'       => 'か',
+                    'option_c'       => 'た',
+                    'option_d'       => 'な',
+                    'correct_option' => 'B',
+                ],
+            ],
+        ])->assertRedirect(route('instructor.tugas.index'));
+
+        $assignment = Assignment::where('title', 'Tugas 2 Part Hiragana')->with('questions')->firstOrFail();
+        $this->assertCount(2, $assignment->questions);
+        $q1 = $assignment->questions[0];
+        $q2 = $assignment->questions[1];
+
+        // Initially Part 2 is locked for student
+        $this->actingAs($this->student)->get(route('student.tugas.show', $assignment))
+            ->assertStatus(200)
+            ->assertSee('Part 1: Pilihan Ganda')
+            ->assertSee('Part 2 Masih Terkunci');
+
+        // Attempting Part 2 submission directly before passing Part 1 is blocked
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $photo = \Illuminate\Http\UploadedFile::fake()->createWithContent('catatan.png', $pngBytes);
+        $recording = \Illuminate\Http\UploadedFile::fake()->create('bacaan.mp3', 64, 'audio/mpeg');
+
+        $this->actingAs($this->student)->post(route('student.tugas.submit', $assignment), [
+            'part'            => 'part2',
+            'part2_photo'     => $photo,
+            'part2_recording' => $recording,
+        ])->assertRedirect()->assertSessionHas('error');
+
+        // Submit Part 1 with 1/2 wrong (50 < 75) -> still locked
+        $this->actingAs($this->student)->post(route('student.tugas.submit', $assignment), [
+            'part'    => 'part1',
+            'answers' => [
+                $q1->id => 'A',
+                $q2->id => 'D',
+            ],
+        ])->assertRedirect(route('student.tugas.show', $assignment))
+          ->assertSessionHas('error');
+
+        $sub = \App\Models\Submission::where('assignment_id', $assignment->id)
+            ->where('student_id', $this->student->id)
+            ->firstOrFail();
+        $this->assertFalse($sub->part1_passed);
+        $this->assertEquals(50, (float) $sub->part1_score);
+
+        // Retry Part 1 with 2/2 correct (100 >= 75) -> unlocks Part 2
+        $this->actingAs($this->student)->post(route('student.tugas.submit', $assignment), [
+            'part'    => 'part1',
+            'answers' => [
+                $q1->id => 'A',
+                $q2->id => 'B',
+            ],
+        ])->assertRedirect(route('student.tugas.show', $assignment))
+          ->assertSessionHas('success');
+
+        $this->assertTrue($sub->fresh()->part1_passed);
+
+        $this->actingAs($this->student)->get(route('student.tugas.show', $assignment))
+            ->assertStatus(200)
+            ->assertSee('Upload Foto Progres Offline')
+            ->assertDontSee('Part 2 Masih Terkunci');
+
+        // Now upload Part 2 photo + recording + notes
+        $this->actingAs($this->student)->post(route('student.tugas.submit', $assignment), [
+            'part'            => 'part2',
+            'part2_photo'     => $photo,
+            'part2_recording' => $recording,
+            'part2_notes'     => 'Sudah latihan menulis 3 halaman di buku.',
+        ])->assertRedirect(route('student.tugas.show', $assignment))
+          ->assertSessionHas('success');
+
+        $sub->refresh();
+        $this->assertNotNull($sub->part2_photo);
+        $this->assertNotNull($sub->part2_recording);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($sub->part2_photo);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($sub->part2_recording);
+
+        // Student can preview own Part 2 media inline
+        $this->actingAs($this->student)->get(route('student.tugas.submissionMedia', [$assignment, 'photo']))->assertStatus(200);
+        $this->actingAs($this->student)->get(route('student.tugas.submissionMedia', [$assignment, 'recording']))->assertStatus(200);
+
+        // Instructor can inspect both Part 1 MC score & Part 2 photo/recording inline
+        $this->actingAs($this->instructor)->get(route('instructor.tugas.submissions', $assignment))
+            ->assertStatus(200)
+            ->assertSee('Part 1 PG')
+            ->assertSee('Part 2 Foto Offline')
+            ->assertSee('Part 2 Rekaman Offline');
+    }
+
+    public function test_student_materials_and_assignments_are_display_only_and_not_downloadable(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $lessonPath = \Illuminate\Http\UploadedFile::fake()
+            ->create('materi-rahasia.pdf', 32, 'application/pdf')
+            ->store('lessons', 'public');
+        $taskPath = \Illuminate\Http\UploadedFile::fake()
+            ->create('soal-tugas.txt', 4, 'text/plain')
+            ->store('assignments', 'public');
+        file_put_contents(\Illuminate\Support\Facades\Storage::disk('public')->path($taskPath), "Soal latihan membaca Bab 1\nContoh kalimat: Ohayou");
+
+        $lesson = \App\Models\Lesson::create([
+            'subject_id'      => $this->subject->id,
+            'class_id'        => $this->classRoom->id,
+            'created_by'      => $this->instructor->id,
+            'title'           => 'Materi Terproteksi',
+            'file_attachment' => $lessonPath,
+            'type'            => 'text',
+            'is_published'    => true,
+        ]);
+
+        $assignment = Assignment::create([
+            'class_id'        => $this->classRoom->id,
+            'subject_id'      => $this->subject->id,
+            'lesson_id'       => $lesson->id,
+            'created_by'      => $this->instructor->id,
+            'title'           => 'Tugas Terproteksi',
+            'file_attachment' => $taskPath,
+            'max_score'       => 100,
+            'is_published'    => true,
+        ]);
+
+        // Lesson show renders display-only viewer without download links
+        $lessonView = $this->actingAs($this->student)->get(route('student.materi.show', $lesson));
+        $lessonView->assertStatus(200);
+        $lessonView->assertSee('Mode Tampilan Kelas (Display Only)');
+        $lessonView->assertDontSee('Unduh');
+
+        // Student attachment endpoint forces inline Content-Disposition even if download=1 is requested
+        $fileRes = $this->actingAs($this->student)->get(route('student.materi.download', ['lesson' => $lesson, 'download' => 1]));
+        $fileRes->assertStatus(200);
+        $disposition = (string) $fileRes->headers->get('Content-Disposition');
+        $this->assertStringStartsWith('inline', $disposition);
+
+        // Assignment show displays extracted text inline without "Unduh Soal" button
+        $taskView = $this->actingAs($this->student)->get(route('student.tugas.show', $assignment));
+        $taskView->assertStatus(200);
+        $taskView->assertSee('Mode Tampilan Kelas (Display Only)');
+        $taskView->assertSee('Soal latihan membaca Bab 1');
+        $taskView->assertDontSee('Unduh Soal');
+
+        $taskFileRes = $this->actingAs($this->student)->get(route('student.tugas.display', $assignment));
+        $taskFileRes->assertStatus(200);
+        $this->assertStringStartsWith('inline', (string) $taskFileRes->headers->get('Content-Disposition'));
+
+        // Guest/outsider cannot fetch lesson or assignment files directly via /storage/
+        \Illuminate\Support\Facades\Auth::logout();
+        $this->get('/storage/' . $lessonPath)->assertStatus(403);
+        $this->get('/storage/' . $taskPath)->assertStatus(403);
+    }
 }

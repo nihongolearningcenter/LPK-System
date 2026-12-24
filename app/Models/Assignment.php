@@ -16,10 +16,13 @@ class Assignment extends Model
         'created_by',
         'title',
         'description',
+        'part2_instruction',
         'file_attachment',
         'due_date',
         'max_score',
         'passing_grade',
+        'part1_passing_grade',
+        'is_locked',
         'allow_late_submission',
         'is_published',
     ];
@@ -28,6 +31,8 @@ class Assignment extends Model
         'due_date'              => 'datetime',
         'max_score'             => 'decimal:2',
         'passing_grade'         => 'decimal:2',
+        'part1_passing_grade'   => 'decimal:2',
+        'is_locked'             => 'boolean',
         'allow_late_submission' => 'boolean',
         'is_published'          => 'boolean',
     ];
@@ -52,8 +57,18 @@ class Assignment extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function questions()
+    {
+        return $this->hasMany(AssignmentQuestion::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function submissions()
     {
         return $this->hasMany(Submission::class);
+    }
+
+    public function effectivePassingGrade(): float
+    {
+        return (float) ($this->part1_passing_grade ?? $this->passing_grade ?? $this->lesson?->passing_grade ?? 70);
     }
 }

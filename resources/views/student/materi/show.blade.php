@@ -33,9 +33,9 @@
             <p class="text-sm text-gray-500 leading-relaxed">{{ $lesson->description }}</p>
             @endif
 
-            {{-- Video embed / link if available --}}
+            {{-- Video embed (Display Only) --}}
             @if($lesson->video_url)
-            <div class="mt-6 space-y-2.5">
+            <div class="mt-6 space-y-2.5 select-none" oncontextmenu="return false;">
                 @if($lesson->embed_video_url)
                 <div class="aspect-video rounded-2xl overflow-hidden bg-black shadow-md">
                     <iframe src="{{ $lesson->embed_video_url }}"
@@ -45,43 +45,30 @@
                             referrerpolicy="strict-origin-when-cross-origin"
                             allowfullscreen></iframe>
                 </div>
+                <div class="text-[11px] text-gray-400 flex items-center justify-between">
+                    <span>🎬 Video diputar langsung di portal kelas</span>
+                    <span>🔒 Display Only — {{ auth()->user()->email }}</span>
+                </div>
+                @else
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                    Tautan video hanya dapat diputar melalui pemutar kelas jika format embed YouTube/Vimeo tersedia.
+                </div>
                 @endif
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-                    <span>Jika video tidak muncul di pemutar di atas, buka langsung melalui tautan video:</span>
-                    <a href="{{ $lesson->video_url }}" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition">
-                        ▶ Buka Video di Tab Baru ↗
-                    </a>
-                </div>
             </div>
             @endif
 
-            {{-- File attachment if available --}}
+            {{-- File attachment display-only (no download) --}}
             @if($lesson->file_attachment)
-            <div class="mt-6 p-4 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="text-2xl flex-shrink-0">📄</span>
-                    <div class="min-w-0">
-                        <div class="text-sm font-semibold text-gray-800">Lampiran Materi Pembelajaran</div>
-                        <div class="text-xs text-gray-400 truncate">{{ basename($lesson->file_attachment) }}</div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 flex-shrink-0">
-                    <a href="{{ route('student.materi.download', $lesson) }}" target="_blank" rel="noopener"
-                       class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 transition">
-                        👁️ Buka Dokumen
-                    </a>
-                    <a href="{{ route('student.materi.download', ['lesson' => $lesson, 'download' => 1]) }}"
-                       class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 transition">
-                        ⬇ Unduh
-                    </a>
-                </div>
-            </div>
+                <x-student.protected-display
+                    :display="$attachmentDisplay ?? \App\Support\DocumentDisplayHelper::describe($lesson->file_attachment)"
+                    :url="route('student.materi.download', $lesson)"
+                    :title="$lesson->title" />
             @endif
 
-            {{-- Text / HTML Content --}}
+            {{-- Text / HTML Content (Display Only) --}}
             @if($lesson->content)
-            <div class="mt-8 pt-6 border-t border-gray-100 prose prose-red max-w-none text-gray-700 leading-relaxed">
+            <div class="mt-8 pt-6 border-t border-gray-100 prose prose-red max-w-none text-gray-700 leading-relaxed select-none print:hidden"
+                 oncontextmenu="return false;">
                 {!! nl2br(e($lesson->content)) !!}
             </div>
             @endif
@@ -142,28 +129,41 @@
                             @endif
                         </div>
                         <a href="{{ route('student.tugas.show', $task) }}"
-                           class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 self-start flex-shrink-0">
-                            Detail Tugas →
+                           class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-xs transition hover:opacity-95 self-start flex-shrink-0"
+                           style="background: linear-gradient(135deg, #e63946, #c1121f);">
+                            Kerjakan Tugas (Part 1 & 2) →
                         </a>
                     </div>
 
+                    @if(! $task->questions()->exists())
                     <form method="POST" action="{{ route('student.tugas.submit', $task) }}" enctype="multipart/form-data" class="space-y-3 pt-2 border-t border-gray-200/70">
                         @csrf
                         <input type="hidden" name="from_lesson" value="1">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Jawaban Tugas</label>
-                            <textarea name="answer_text" rows="3" placeholder="Tulis jawaban tugas Anda di sini..."
-                                      class="w-full text-sm border border-gray-200 rounded-xl p-3 bg-white focus:outline-none focus:border-red-400">{{ old('answer_text', $sub?->answer_text) }}</textarea>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Catatan Progres Offline</label>
+                            <textarea name="part2_notes" rows="2" placeholder="Tulis jawaban atau catatan progres belajar offline..."
+                                      class="w-full text-sm border border-gray-200 rounded-xl p-3 bg-white focus:outline-none focus:border-red-400">{{ old('part2_notes', $sub?->part2_notes ?? $sub?->answer_text) }}</textarea>
                         </div>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <input type="file" name="file_submission"
-                                   class="text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
-                            <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition"
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-600 mb-1">📷 Foto Progres (Opsional)</label>
+                                <input type="file" name="part2_photo" accept="image/*"
+                                       class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-600 mb-1">🎙️ Rekaman Audio/Video (Opsional)</label>
+                                <input type="file" name="part2_recording" accept="audio/*,video/*"
+                                       class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition"
                                     style="background: linear-gradient(135deg, #e63946, #c1121f);">
-                                {{ $sub ? 'Perbarui Jawaban Tugas' : 'Kumpul Tugas Materi' }}
+                                {{ $sub ? 'Perbarui Bukti Progres' : 'Kumpul Bukti Progres' }}
                             </button>
                         </div>
                     </form>
+                    @endif
                 </div>
             @endforeach
         </div>

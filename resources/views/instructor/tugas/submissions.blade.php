@@ -51,6 +51,13 @@
         @endif
     </div>
 
+    {{-- Kelola Soal Pilihan Ganda Part 1 --}}
+    @include('manage.tugas._questions_manager', [
+        'assignment'           => $assignment,
+        'questionStoreRoute'   => 'instructor.tugas.questions.store',
+        'questionDestroyRoute' => 'instructor.tugas.questions.destroy',
+    ])
+
     {{-- Submissions Table --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100">
@@ -120,19 +127,42 @@
                                 <span class="text-gray-300 font-normal">-</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 text-xs">
+                        <td class="px-6 py-4 text-xs space-y-2">
                             @if($sub)
-                                @if($sub->file_submission)
-                                    <div class="mb-1">
-                                        <a href="{{ Storage::url($sub->file_submission) }}" target="_blank"
-                                           class="inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline">
-                                            📄 Unduh Berkas Siswa
+                                @if($sub->part1_submitted_at)
+                                    <div class="p-2 rounded-lg border {{ $sub->part1_passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800' }}">
+                                        <strong>Part 1 PG:</strong> {{ number_format((float) $sub->part1_score, 1) }}
+                                        ({{ $sub->part1_correct_count }}/{{ $sub->part1_total_count }} benar)
+                                        • {{ $sub->part1_passed ? 'Lulus' : 'Belum Lulus' }}
+                                    </div>
+                                @endif
+                                @if($sub->part2_photo)
+                                    <div>
+                                        <div class="text-[11px] font-bold text-gray-700 mb-1">📷 Part 2 Foto Offline:</div>
+                                        <a href="{{ Storage::url($sub->part2_photo) }}" target="_blank" class="inline-block">
+                                            <img src="{{ Storage::url($sub->part2_photo) }}" alt="Foto Progres" class="w-24 h-20 object-cover rounded-lg border border-gray-200">
                                         </a>
                                     </div>
                                 @endif
-                                @if($sub->answer_text)
-                                    <div class="text-gray-600 italic bg-gray-50 p-2 rounded-lg line-clamp-2">
-                                        "{{ $sub->answer_text }}"
+                                @if($sub->part2_recording)
+                                    <div>
+                                        <div class="text-[11px] font-bold text-gray-700 mb-1">🎙️ Part 2 Rekaman Offline:</div>
+                                        <audio controls class="h-8 max-w-[220px]">
+                                            <source src="{{ Storage::url($sub->part2_recording) }}">
+                                        </audio>
+                                    </div>
+                                @endif
+                                @if($sub->file_submission)
+                                    <div>
+                                        <a href="{{ Storage::url($sub->file_submission) }}" target="_blank"
+                                           class="inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline">
+                                            📄 Berkas Tambahan
+                                        </a>
+                                    </div>
+                                @endif
+                                @if($sub->part2_notes || $sub->answer_text)
+                                    <div class="text-gray-600 italic bg-gray-50 p-2 rounded-lg line-clamp-3">
+                                        "{{ $sub->part2_notes ?? $sub->answer_text }}"
                                     </div>
                                 @endif
                             @else

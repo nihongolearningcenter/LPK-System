@@ -110,6 +110,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     // Tugas
     Route::resource('tugas', \App\Http\Controllers\Admin\AssignmentController::class);
+    Route::post('tugas/{tuga}/soal', [\App\Http\Controllers\Admin\AssignmentController::class, 'storeQuestion'])->name('tugas.questions.store');
+    Route::delete('tugas/{tuga}/soal/{question}', [\App\Http\Controllers\Admin\AssignmentController::class, 'destroyQuestion'])->name('tugas.questions.destroy');
     Route::post('tugas/{tuga}/nilai/{submission}', [\App\Http\Controllers\Admin\AssignmentController::class, 'gradeSubmission'])->name('tugas.gradeSubmission');
 
     // Absensi
@@ -160,6 +162,8 @@ Route::prefix('pengajar')->name('instructor.')->middleware(['auth', 'instructor'
 
     // Tugas
     Route::resource('tugas', \App\Http\Controllers\Instructor\AssignmentController::class);
+    Route::post('tugas/{tuga}/soal', [\App\Http\Controllers\Instructor\AssignmentController::class, 'storeQuestion'])->name('tugas.questions.store');
+    Route::delete('tugas/{tuga}/soal/{question}', [\App\Http\Controllers\Instructor\AssignmentController::class, 'destroyQuestion'])->name('tugas.questions.destroy');
     Route::get('tugas/{tuga}/pengumpulan', [\App\Http\Controllers\Instructor\AssignmentController::class, 'submissions'])->name('tugas.submissions');
     Route::post('tugas/{tuga}/nilai/{submission}', [\App\Http\Controllers\Instructor\AssignmentController::class, 'grade'])->name('tugas.grade');
 
@@ -232,6 +236,8 @@ Route::prefix('siswa')->name('student.')->middleware(['auth', 'student', 'enroll
         // Tugas
         Route::get('/tugas', [\App\Http\Controllers\Student\AssignmentController::class, 'index'])->name('tugas.index');
         Route::get('/tugas/{assignment}', [\App\Http\Controllers\Student\AssignmentController::class, 'show'])->name('tugas.show');
+        Route::get('/tugas/{assignment}/tampilan', [\App\Http\Controllers\Student\AssignmentController::class, 'displayAttachment'])->name('tugas.display');
+        Route::get('/tugas/{assignment}/media/{type}', [\App\Http\Controllers\Student\AssignmentController::class, 'displaySubmissionMedia'])->name('tugas.submissionMedia');
         Route::post('/tugas/{assignment}/kumpul', [\App\Http\Controllers\Student\AssignmentController::class, 'submit'])->name('tugas.submit');
 
         // Hasil & Progres
@@ -261,6 +267,16 @@ Route::middleware(['auth', 'enrollment.completed'])->group(function () {
 
 // ─── Storage Fallback (XAMPP / Windows symlink safety) ───────────────────────
 Route::get('storage/{path}', function (string $path) {
+    $normalizedPath = ltrim(str_replace('\\', '/', $path), '/');
+
+    // Lindungi file materi & tugas agar tidak diakses bebas di luar portal kelas
+    if (preg_match('#^(lessons|assignments|submissions)/#i', $normalizedPath)) {
+        $user = auth()->user();
+        if (!$user || !in_array($user->role, ['admin', 'instructor'], true)) {
+            abort(403, 'Gunakan portal kelas untuk menampilkan materi dan tugas.');
+        }
+    }
+
     $baseDir = realpath(storage_path('app/public'));
     $filePath = realpath(storage_path('app/public/' . $path));
 
@@ -274,5 +290,6 @@ Route::get('storage/{path}', function (string $path) {
     }
 
     $relativePath = str_replace('\\', '/', substr($filePath, strlen($baseDir) + 1));
+
     return \Illuminate\Support\Facades\Storage::disk('public')->response($relativePath);
 })->where('path', '.*')->name('storage.fallback');
