@@ -6,6 +6,7 @@ use App\Models\Assignment;
 use App\Models\Lesson;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 class LessonProgression
 {
@@ -26,23 +27,31 @@ class LessonProgression
     {
         $classIds = $user->classes()->pluck('classes.id');
 
-        $lessons = Lesson::with([
-            'subject',
-            'author',
-            'assignments' => function ($q) use ($classIds) {
+        $hasLessonSortOrder = Schema::hasColumn('lessons', 'sort_order');
+        $hasAssignmentLessonId = Schema::hasColumn('assignments', 'lesson_id');
+        $hasAssignmentQuestions = Schema::hasTable('assignment_questions');
+
+        $withRelations = ['subject', 'author'];
+        if ($hasAssignmentLessonId) {
+            $withRelations['assignments'] = function ($q) use ($classIds) {
                 $q->where('is_published', true)
                   ->whereIn('class_id', $classIds)
                   ->orderBy('id');
-            },
-        ])
+            };
+        }
+
+        $lessonsQuery = Lesson::with($withRelations)
             ->where('is_published', true)
             ->where(function ($q) use ($classIds) {
                 $q->whereIn('class_id', $classIds)
                   ->orWhereNull('class_id');
-            })
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+            });
+
+        if ($hasLessonSortOrder) {
+            $lessonsQuery->orderBy('sort_order');
+        }
+
+        $lessons = $lessonsQuery->orderBy('id')->get();
 
         $submissions = $user->submissions()
             ->get()
@@ -55,7 +64,7 @@ class LessonProgression
 
             foreach ($ordered as $idx => $lesson) {
                 $lessonPassing = $lesson->passing_grade !== null ? (float) $lesson->passing_grade : null;
-                $tasks = $lesson->assignments;
+                $tasks = $hasAssignmentLessonId ? $lesson->assignments : collect();
 
                 $taskStatuses = $tasks->map(function (Assignment $task) use ($submissions, $lessonPassing) {
                     $required = (float) ($task->passing_grade ?? $lessonPassing ?? 70);
@@ -112,31 +121,41 @@ class LessonProgression
             }
         }
 
-        $allTasks = Assignment::with([
+        $taskRelations = [
             'classRoom',
             'subject',
-            'lesson',
             'submissions' => function ($q) use ($user) {
                 $q->where('student_id', $user->id);
             },
-        ])
-            ->withCount('questions')
-            ->where('is_published', true)
-            ->whereIn('class_id', $classIds)
-            ->orderByRaw('lesson_id IS NULL ASC')
-            ->orderBy('id')
-            ->get();
+        ];
+        if ($hasAssignmentLessonId) {
+            $taskRelations[] = 'lesson';
+        }
+
+        $tasksQuery = Assignment::with($taskRelations);
+        if ($hasAssignmentQuestions) {
+            $tasksQuery->withCount('questions');
+        }
+
+        $tasksQuery->where('is_published', true)
+            ->whereIn('class_id', $classIds);
+
+        if ($hasAssignmentLessonId) {
+            $tasksQuery->orderByRaw('lesson_id IS NULL ASC');
+        }
+
+        $allTasks = $tasksQuery->orderBy('id')->get();
 
         $taskStates = [];
         foreach ($allTasks->groupBy('class_id') as $classTasks) {
             $orderedTasks = $classTasks->values();
 
             foreach ($orderedTasks as $tIdx => $task) {
-                $lessonState = $task->lesson_id ? ($lessonStates[$task->lesson_id] ?? null) : null;
+                $lessonState = ($hasAssignmentLessonId && $task->lesson_id) ? ($lessonStates[$task->lesson_id] ?? null) : null;
                 $isUnlocked = $lessonState ? (bool) $lessonState['is_unlocked'] : true;
                 $lockReason = $lessonState['lock_reason'] ?? null;
 
-                if ($isUnlocked && $tIdx > 0 && $task->is_locked) {
+                if ($isUnlocked && $tIdx > 0 && ($task->is_locked ?? false)) {
                     $prevTask = $orderedTasks[$tIdx - 1];
                     $prevTaskState = $taskStates[$prevTask->id] ?? null;
                     if ($prevTaskState && ! $prevTaskState['is_passed']) {
@@ -146,10 +165,11 @@ class LessonProgression
                     }
                 }
 
-                $part1RequiredScore = (float) ($task->part1_passing_grade ?? $task->passing_grade ?? $task->lesson?->passing_grade ?? 70);
-                $requiredScore = (float) ($task->passing_grade ?? $task->part1_passing_grade ?? $task->lesson?->passing_grade ?? 70);
+                $taskLesson = $hasAssignmentLessonId ? $task->lesson : null;
+                $part1RequiredScore = (float) ($task->part1_passing_grade ?? $task->passing_grade ?? $taskLesson?->passing_grade ?? 70);
+                $requiredScore = (float) ($task->passing_grade ?? $task->part1_passing_grade ?? $taskLesson?->passing_grade ?? 70);
                 $sub = $submissions->get($task->id);
-                $hasPart1 = (int) ($task->questions_count ?? 0) > 0;
+                $hasPart1 = $hasAssignmentQuestions && ((int) ($task->questions_count ?? 0) > 0);
                 $part1Passed = $hasPart1 ? (bool) ($sub?->part1_passed ?? false) : true;
                 $part2Unlocked = $isUnlocked && $part1Passed;
                 $part2Submitted = (bool) ($sub && ($sub->part2_submitted_at || $sub->part2_photo || $sub->part2_recording || $sub->file_submission));

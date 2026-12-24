@@ -9,34 +9,39 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('kanjis', function (Blueprint $table) {
-            $table->id();
-            $table->string('character', 16);
-            $table->string('jlpt_level', 16)->default('N5')->index();
-            $table->string('onyomi')->nullable();
-            $table->string('kunyomi')->nullable();
-            $table->string('meaning');
-            $table->unsignedSmallInteger('strokes')->default(1);
-            $table->json('examples')->nullable();
-            $table->integer('sort_order')->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
+        $seededKanjis = !Schema::hasTable('kanjis');
+        if ($seededKanjis) {
+            Schema::create('kanjis', function (Blueprint $table) {
+                $table->id();
+                $table->string('character', 16);
+                $table->string('jlpt_level', 16)->default('N5')->index();
+                $table->string('onyomi')->nullable();
+                $table->string('kunyomi')->nullable();
+                $table->string('meaning');
+                $table->unsignedSmallInteger('strokes')->default(1);
+                $table->json('examples')->nullable();
+                $table->integer('sort_order')->default(0);
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+            });
+            $this->seedDefaultKanjis();
+        }
 
-        Schema::create('kanas', function (Blueprint $table) {
-            $table->id();
-            $table->enum('script', ['hiragana', 'katakana'])->index();
-            $table->string('row_group', 50);
-            $table->string('character', 16);
-            $table->string('romaji', 32);
-            $table->string('example_word')->nullable();
-            $table->integer('sort_order')->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
-
-        $this->seedDefaultKanjis();
-        $this->seedDefaultKanas();
+        $seededKanas = !Schema::hasTable('kanas');
+        if ($seededKanas) {
+            Schema::create('kanas', function (Blueprint $table) {
+                $table->id();
+                $table->enum('script', ['hiragana', 'katakana'])->index();
+                $table->string('row_group', 50);
+                $table->string('character', 16);
+                $table->string('romaji', 32);
+                $table->string('example_word')->nullable();
+                $table->integer('sort_order')->default(0);
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+            });
+            $this->seedDefaultKanas();
+        }
     }
 
     public function down(): void

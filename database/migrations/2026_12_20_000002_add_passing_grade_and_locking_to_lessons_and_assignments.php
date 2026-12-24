@@ -9,13 +9,21 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('lessons', function (Blueprint $table) {
-            $table->decimal('passing_grade', 5, 2)->nullable()->after('duration_minutes');
-            $table->boolean('is_locked')->default(false)->after('is_published');
+            if (!Schema::hasColumn('lessons', 'passing_grade')) {
+                $table->decimal('passing_grade', 5, 2)->nullable()->after('duration_minutes');
+            }
+            if (!Schema::hasColumn('lessons', 'is_locked')) {
+                $table->boolean('is_locked')->default(false)->after('is_published');
+            }
         });
 
         Schema::table('assignments', function (Blueprint $table) {
-            $table->foreignId('lesson_id')->nullable()->after('subject_id')->constrained('lessons')->nullOnDelete();
-            $table->decimal('passing_grade', 5, 2)->nullable()->after('max_score');
+            if (!Schema::hasColumn('assignments', 'lesson_id')) {
+                $table->foreignId('lesson_id')->nullable()->after('subject_id')->constrained('lessons')->nullOnDelete();
+            }
+            if (!Schema::hasColumn('assignments', 'passing_grade')) {
+                $table->decimal('passing_grade', 5, 2)->nullable()->after('max_score');
+            }
         });
     }
 
